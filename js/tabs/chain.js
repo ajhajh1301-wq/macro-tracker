@@ -10,22 +10,22 @@
   const ymFmt = ym => `${String(ym).slice(2, 4)}.${String(ym).slice(5, 7)}`;
   const ymTip = ym => `${String(ym).slice(0, 4)}년 ${+String(ym).slice(5, 7)}월`;
 
-  /* ---------- 스테이블코인 (온체인 달러 배관) ---------- */
+  /* ---------- 스테이블코인 규모와 구성 ---------- */
   sections.push({
-    id: 'ch-stable', nav: '스테이블코인', title: '온체인 달러 배관',
+    id: 'ch-stable', nav: '스테이블코인', title: '스테이블코인 규모와 구성',
     needs: ['onchain'], freq: 'market',
     build(src) {
       const m = MT.model.stable(src);
       MT.vm = MT.vm || {}; MT.vm.stable = m;
       const ago = m.chg ? agoLabel(m.chg.from, m.chg.to) : '';
-      const sum = !m.ok ? '스테이블코인 시가총액을 받지 못했어요.'
-        : `스테이블코인 시가총액은 <b>${fmtB(m.total, 0)}</b>, 그중 USDC가 <b>${isNum(m.usdcPct) ? nf(m.usdcPct, 1) + '%' : '—'}</b>예요.`
+      const sum = !m.ok ? '스테이블코인 숫자를 가져오지 못했어요.'
+        : `시장에 풀린 두 대표 스테이블코인을 합치면 <b>${fmtB(m.total, 0)}</b>이고, USDC 몫이 <b>${isNum(m.usdcPct) ? nf(m.usdcPct, 1) + '%' : '—'}</b>예요.`
           + (m.chg && Math.abs(m.chg.abs) >= 0.05 ? ` ${ago} 전보다 <b>$${nf(Math.abs(m.chg.abs), 1)}B ${m.chg.abs > 0 ? '늘었어요' : '줄었어요'}</b>.` : m.chg ? ` ${ago} 전과 거의 같아요.` : '');
 
       if (m.hist.length) {
         const L = m.hist.map(h => h.date);
         const range = `${fMD(L[0])} ~ ${fMD(L[L.length - 1])}`;
-        CH['ch-stable-tot'] = () => ({ aria: `스테이블코인 총 시가총액, ${range}`, labels: L, xFmt: fMD, tipFmt: fD, fmt: v => '$' + v.toFixed(1) + 'B', area: true, height: 150, xTicks: 3,
+        CH['ch-stable-tot'] = () => ({ aria: `USDT·USDC 합계 추이, ${range}`, labels: L, xFmt: fMD, tipFmt: fD, fmt: v => '$' + v.toFixed(1) + 'B', area: true, height: 150, xTicks: 3,
           series: [{ name: '총 시가총액', color: SER[0], data: m.hist.map(h => h.total) }] });
         CH['ch-stable-share'] = () => ({ aria: `USDC 점유율, ${range}`, labels: L, xFmt: fMD, tipFmt: fD, fmt: v => v.toFixed(2) + '%', height: 150, xTicks: 3,
           series: [{ name: 'USDC 점유율', color: SER[1], data: m.hist.map(h => h.usdcPct) }] });
@@ -112,17 +112,17 @@
     build(src) {
       const m = MT.model.etf(src);
       MT.vm = MT.vm || {}; MT.vm.etf = m;
-      const sum = !m.ok ? 'BTC 현물 ETF 흐름을 받지 못했어요.'
-        : `출시 이후 누적 순유입은 <b>${fmtB(m.lastCum, 1)}</b>로, 고점의 <b>${nf(m.fromPeak * 100, 1)}%</b> 수준이에요.`
+      const sum = !m.ok ? '비트코인 ETF 입출금 숫자를 가져오지 못했어요.'
+        : `ETF가 나온 뒤 쌓인 돈은 <b>${fmtB(m.lastCum, 1)}</b>이에요. 가장 많았을 때의 <b>${nf(m.fromPeak * 100, 1)}%</b>예요.`
           + (isNum(m.sum20) ? (Math.abs(m.sum20) < 0.05 ? ' 최근 20거래일은 들어온 돈과 나간 돈이 비슷해요.' : ` 최근 20거래일 동안 <b>$${nf(Math.abs(m.sum20), 1)}B가 ${m.sum20 < 0 ? '빠져나갔어요' : '들어왔어요'}</b>.`) : '')
-          + (m.streak < 3 && m.streakSkip0 >= 3 ? ` 0으로 들어온 날을 빼면 <b>${m.streakSkip0}거래일 연속 순유출</b>이에요.` : '');
+          + (m.streak < 3 && m.streakSkip0 >= 3 ? ` 0으로 들어온 날을 빼고 보면 <b>${m.streakSkip0}거래일 내리 빠져나갔어요</b>.` : '');
 
       // 원본 경고: 워커 alert(배너) · 연속 순유출 3일 이상(패널 경고) — 조건이 맞을 때만
       const alertCard = m.alert || m.warn ? `<div class="card tight banner" role="alert" style="margin-bottom:12px"><span class="em" style="background:var(--bad-bg);color:var(--bad-t)">${ICON.warn}</span>
-        <div style="flex:1;min-width:0"><div class="strong" style="font-size:16px">ETF ${m.alertDays}일 연속 순유출 — 월가 매수 둔화 신호</div>
-        <div class="small muted">${m.alert ? `최근 ${m.alertDays}일 연속 순유출이 감지됐어요. 월가 알고리즘의 매도 전환을 지켜보는 중이에요.` : '월가 매수 알고리즘이 매도로 돌아섰다는 신호로 읽어요.'}</div></div>${badge('경고', 'bad')}</div>` : '';
+        <div style="flex:1;min-width:0"><div class="strong" style="font-size:16px">BTC ETF에서 ${m.alertDays}일째 돈이 빠지고 있어요</div>
+        <div class="small muted">${m.alert ? '원본 서버가 연속 유출 경고를 보냈어요. 들어오는 돈보다 나가는 돈이 계속 많아요.' : '3일 이상 내리 나가는 돈이 들어오는 돈보다 많았어요.'}</div></div>${badge('경고', 'bad')}</div>` : '';
 
-      if (!m.ok) return { sum, body: `${alertCard}<div class="card"><div class="empty">ETF 흐름 데이터를 받지 못했어요</div></div>`, asOf: m.asOf, partial: true };
+      if (!m.ok) return { sum, body: `${alertCard}<div class="card"><div class="empty">ETF 자금 데이터를 불러오지 못했어요</div></div>`, asOf: m.asOf, partial: true };
 
       CH['ch-etf-cum'] = () => {
         const t = thin(m.flows, 120);
@@ -136,12 +136,12 @@
         if ((chartState['ch-etf-flow'] || '60일') === '월별') {
           const mo = m.monthly;
           const first = m.flows[0], lastF = m.flows[m.flows.length - 1];
-          return { type: 'bar', aria: 'BTC 현물 ETF 월별 순유입 합계', labels: mo.map(x => x.ym), xFmt: ymFmt, tipFmt: ymTip, fmt: v => sB(v, 2), signColor: true, signLegend: ['유입 (+)', '유출 (−)'], height: 160, tableHead: '월',
+          return { type: 'bar', aria: '달마다 더한 BTC ETF 순유입', labels: mo.map(x => x.ym), xFmt: ymFmt, tipFmt: ymTip, fmt: v => sB(v, 2), signColor: true, signLegend: ['유입 (+)', '유출 (−)'], height: 160, tableHead: '월',
             series: [{ name: '월 합계', color: 'var(--pos)', data: mo.map(x => x.sum) }],
             note: `일별 값을 달마다 더했어요. ${ymTip(first.date.slice(0, 7))}은 ${+first.date.slice(8)}일부터, ${ymTip(lastF.date.slice(0, 7))}은 ${+lastF.date.slice(8)}일까지 합계예요.` };
         }
         const t = m.flows.slice(-60);
-        return { type: 'bar', aria: '최근 60거래일 BTC 현물 ETF 일별 순유입', labels: t.map(f => f.date), xFmt: fMD, tipFmt: fD, fmt: v => sB(v, 3), signColor: true, signLegend: ['유입 (+)', '유출 (−)'], height: 150,
+        return { type: 'bar', aria: '날마다의 BTC ETF 순유입, 최근 60거래일', labels: t.map(f => f.date), xFmt: fMD, tipFmt: fD, fmt: v => sB(v, 3), signColor: true, signLegend: ['유입 (+)', '유출 (−)'], height: 150,
           series: [{ name: '일별 순유입', color: 'var(--pos)', data: t.map(f => f.net) }] };
       };
       const lt = m.latest;
@@ -149,7 +149,7 @@
         <div class="row wrap" style="gap:10px;align-items:baseline"><span class="hero-num" style="font-size:36px">${fmtB(m.lastCum, 1)}</span>${isNum(m.maxCum) ? `<span class="small muted">고점 ${fmtB(m.maxCum, 1)}${m.peakDate ? `(${esc(fD(m.peakDate))})` : ''}의 ${nf(m.fromPeak * 100, 1)}%</span>` : ''}</div>
         <div class="grid g2 mt12">
           <div class="inbox"><div class="label">최근 1일${lt ? ' · ' + esc(fMD(lt.date)) : ''}</div><div class="strong" style="font-size:18px">${lt && isNum(lt.net) ? sB(lt.net, 3) : '—'}</div>${m.latestZero ? '<div class="xs muted">0은 휴장일이거나 아직 집계 전일 수 있어요</div>' : ''}</div>
-          <div class="inbox"><div class="label">연속 순유출 · 원본 집계</div><div class="strong" style="font-size:18px">${m.streak}일</div><div class="xs muted">${m.streakSkip0 !== m.streak ? `0으로 들어온 날을 빼면 ${m.streakSkip0}거래일 · ` : ''}3일 이상이면 경고</div></div>
+          <div class="inbox"><div class="label">순유출이 이어진 날</div><div class="strong" style="font-size:18px">${m.streak}일</div><div class="xs muted">${m.streakSkip0 !== m.streak ? `0으로 들어온 날을 빼면 ${m.streakSkip0}거래일 · ` : ''}3일 이상이면 경고</div></div>
         </div>
         ${chartBox('ch-etf-cum')}
         <div class="divider"></div>
@@ -160,24 +160,23 @@
     },
   });
 
-  MT.info.stable = { t: '온체인 달러 배관', b: `<p>USDT·USDC 두 스테이블코인의 <b>총 시가총액과 구성 비율</b>을 추적해요. 스테이블코인은 암호화폐 시장의 현금성 대기 자금이라, 총량은 온체인 유동성의 팽창·수축을, USDC 점유율은 기관 자금의 성격을 보여 줘요. 출처: DefiLlama(유통량 기준).</p>
-    <div class="guide mt12"><b>총액 증가</b><span>법정화폐에서 온체인으로 새 돈이 들어와요. 매수 여력이 커지는 신호예요.</span></div>
-    <div class="guide"><b>총액 감소</b><span>온체인 자금이 빠져나가요. 위험자산 투자나 출금이 늘었다는 뜻이에요.</span></div>
-    <div class="guide"><b>USDC 비중 상승</b><span>규제 친화적인 기관 자금 비중이 커져요. 기관 매수 대기 자금이 늘어요.</span></div>
-    <div class="guide"><b>USDC 비중 하락</b><span>리테일·역외 자금(USDT) 비중이 커져요. 투기 심리가 강해지는 신호예요.</span></div>
-    <p class="mt12 small muted">BUSD·DAI·FDUSD 같은 다른 스테이블코인은 빠져 있어요. 받기에 실패하면 원본처럼 직전 정상 값을 보여 줘요. 원본은 총액(막대)과 USDC 비중(선)을 세로축 두 개로 겹쳤는데, 읽기 쉽도록 두 차트로 나눴어요.</p>` };
-  MT.info.rwa = { t: '실물자산 토큰화 (RWA)', b: `<p>부동산·채권·국채·금 같은 <b>현실 자산을 블록체인 토큰으로 발행한 프로토콜</b>의 예치 자산(TVL)이에요. 기관 자본이 온체인으로 들어오는 속도를 보여 주는 ‘Web3 기관화 온도계’예요. 출처: DefiLlama RWA 카테고리.</p>
-    <div class="guide mt12"><b>유형</b><span>원본처럼 이름 키워드로 나눠요. 금(Tether Gold·Paxos Gold 등), 국채(BlackRock BUIDL·USYC 등 미국채 토큰), 나머지는 신용(채권·대출 유동화)으로 분류해요. 키워드에 없는 이름은 실제 자산과 달리 ‘신용’으로 잡힐 수 있어요.</span></div>
-    <div class="guide"><b>국채 토큰 증가</b><span>기관이 온체인에서 국채 금리 수익을 찾는 중이에요. 디파이와 전통 금융의 융합이 빨라지는 신호예요.</span></div>
-    <div class="guide"><b>금 토큰 증가</b><span>위험 회피·안전자산 선호가 강해지는 신호예요.</span></div>
-    <div class="guide"><b>전체 급감</b><span>온체인 유동성 경색이나 규제 이슈를 점검할 때예요.</span></div>
-    <p class="mt12 small muted">합계·비중은 원본처럼 받은 상위 프로토콜만 더해 계산해요(원본 표기 ‘RWA 전체 TVL’도 실제로는 이 합계예요). 토큰화 미국채만의 규모는 ‘토큰화 국채 합산’을 보세요. 원본의 도넛 차트는 비슷한 크기끼리 비교하기 어려워 순위 막대로 바꿨어요.</p>` };
-  MT.info.etf = { t: 'BTC 현물 ETF 순유입', b: `<p>미국 SEC가 승인한 BTC 현물 ETF(IBIT·FBTC·BITB 등)의 <b>일별 순유입·유출</b>이에요. 월가 기관과 개인이 비트코인 노출을 어느 쪽으로 늘리는지 직접 보여 주는 지표예요. 출처: Farside Investors.</p>
-    <div class="guide mt12"><b>강세 유지</b><span>누적이 고점의 95% 이상이에요.</span></div>
-    <div class="guide"><b>조정 구간</b><span>고점의 85~95%예요. 추세를 점검할 때예요.</span></div>
-    <div class="guide"><b>자금 이탈 가속</b><span>고점의 85% 미만이에요. 주의가 필요해요.</span></div>
-    <div class="guide"><b>연속 순유출</b><span>3일 이상 이어지면 기관 포지션 정리·매도 압력 경고로 봐요. 연속 유입은 기관 매수 가속, 유입·유출이 번갈아 나오면 방향성 혼조예요.</span></div>
-    <p class="mt12 small muted">하루 늦게(T+1) 반영돼요. 2024년 1월 GBTC 전환 유출 같은 초기 구조적 노이즈가 섞여 있고, 선물 ETF·장외 대량 거래는 빠져 있어요. 원본은 누적과 일별을 세로축 두 개로 겹쳤지만 두 차트로 나눴고, 월별 합계 보기를 더했어요.</p>` };
+  MT.info.stable = { t: '스테이블코인 규모와 구성', b: `<p>달러에 1:1로 값을 맞춘 코인 가운데 가장 큰 <b>USDT(테더)와 USDC(서클)</b>의 발행 총액이에요. 코인을 사고팔기 전에 잠깐 쥐고 있는 현금 같은 돈이라, 합계가 늘면 암호화폐 시장에 바로 쓸 수 있는 돈이 늘어난 셈이에요. 출처: DefiLlama(유통량).</p>
+    <div class="guide mt12"><b>합계가 늘 때</b><span>은행에 있던 달러가 새로 코인 쪽으로 넘어왔다는 뜻이에요. 살 수 있는 돈이 쌓이는 중이에요.</span></div>
+    <div class="guide"><b>합계가 줄 때</b><span>코인을 다시 달러로 바꿔 빠져나가는 돈이 더 많다는 뜻이에요.</span></div>
+    <div class="guide"><b>두 코인의 몫</b><span>막대 길이가 USDT와 USDC가 합계에서 차지하는 비율이에요. 두 코인은 발행사와 주로 쓰이는 거래소가 달라서, 몫이 한쪽으로 기우는 건 어느 시장 쪽 돈이 더 늘었는지를 보여 줘요. USDC 비율 차트로 그 기울기를 따로 볼 수 있어요.</span></div>
+    <p class="mt12 small muted">DAI·FDUSD 같은 다른 스테이블코인은 합계에 없어요. 새 값을 못 받으면 원본과 같이 마지막으로 받은 값을 보여 줘요. 원본은 합계와 USDC 몫을 축 두 개짜리 차트 하나에 겹쳤는데, 여기선 차트를 둘로 나눴어요.</p>` };
+  MT.info.rwa = { t: '실물자산 토큰화 (RWA)', b: `<p>국채·금·대출채권 같은 실물 자산을 블록체인 위 토큰으로 바꿔 주는 프로토콜에 맡겨진 금액(TVL)이에요. 전통 금융 자산이 블록체인으로 얼마나 옮겨 오는지 가늠할 수 있어요. 출처: DefiLlama RWA 분류.</p>
+    <div class="guide mt12"><b>유형</b><span>이름에 든 단어로 나눠요. gold·xaut·paxg가 들어 있으면 금, buidl·ousg·usyc·treasury 등이 들어 있으면 국채, 나머지는 모두 신용(대출·채권)으로 세요. 그래서 목록에 없는 이름은 실제 자산과 달리 신용으로 잡힐 수 있어요.</span></div>
+    <div class="guide"><b>국채 토큰이 늘 때</b><span>미국 단기 국채 이자를 블록체인 안에서 받으려는 돈이 늘고 있다는 뜻이에요.</span></div>
+    <div class="guide"><b>금 토큰이 늘 때</b><span>안전한 자산으로 옮기려는 수요가 커지는 쪽으로 봐요.</span></div>
+    <div class="guide"><b>전체가 크게 줄 때</b><span>블록체인 쪽 자금이 마르거나 규제 문제가 생겼는지 확인해 볼 만해요.</span></div>
+    <p class="mt12 small muted">합계와 비중은 받은 상위 프로토콜만 더한 값이에요. 원본이 ‘RWA 전체 TVL’이라고 적은 숫자도 사실 이 합계예요. 미국채 토큰만의 규모는 ‘토큰화 국채 합산’에 따로 있어요. 원본의 도넛 차트는 조각 크기가 비슷하면 구별하기 어려워 순위 막대로 바꿨어요.</p>` };
+  MT.info.etf = { t: 'BTC 현물 ETF 순유입', b: `<p>비트코인을 직접 사서 담아 두는 미국 상장 ETF들에 <b>하루 동안 들어온 돈과 나간 돈의 차이</b>예요. 대표 상품은 IBIT·FBTC·BITB예요. 증권 계좌로 비트코인을 사려는 수요가 늘었는지 줄었는지 바로 보여요. 숫자는 Farside Investors 집계예요.</p>
+    <div class="guide mt12"><b>강세 유지</b><span>쌓인 순유입이 가장 많았을 때의 95% 이상이에요.</span></div>
+    <div class="guide"><b>조정 구간</b><span>가장 많았을 때의 85% 이상 95% 미만이에요. 돈이 조금씩 빠지는 중이에요.</span></div>
+    <div class="guide"><b>자금 이탈 가속</b><span>가장 많았을 때의 85%보다 적어요. 빠져나간 돈이 꽤 커요.</span></div>
+    <div class="guide"><b>연속 순유출</b><span>하루 이틀 빠지는 건 흔해요. 3일 이상 이어지면 경고를 띄워요. 반대로 들어오는 날이 며칠 이어지면 사려는 쪽이 우세한 거예요.</span></div>
+    <p class="mt12 small muted">받은 데이터는 2024년 7월 26일부터라, 누적 차트는 그날의 누적값에서 시작해요. 가장 최근 하루가 0으로 들어오면 아직 집계 전일 수 있어서, 연속 유출 일수는 0인 날을 빼고도 따로 세어 보여 줘요. 여기서는 누적과 일별을 차트 둘로 나눴고 월별 합계 보기를 더했어요.</p>` };
 
   MT.tabs.chain = { sections };
 })();

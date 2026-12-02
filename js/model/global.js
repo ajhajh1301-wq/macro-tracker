@@ -119,7 +119,7 @@
     const gsr = d.gsr || {};
     const gCur = num(gsr.current), gDma = num(gsr.dma200);
     const gSig = gCur == null ? 'n' : (['red', 'yellow', 'green'].includes(gsr.sig) ? gsr.sig : 'n');
-    out.push({ key: 'gsr', name: '금/은 비율 (GSR)', role: '실물 침체 조기 경보기', v: gCur, vTxt: gCur == null ? '—' : gCur.toFixed(1),
+    out.push({ key: 'gsr', name: '금/은 비율 (GSR)', role: '안전자산 쏠림 정도', v: gCur, vTxt: gCur == null ? '—' : gCur.toFixed(1),
       base: gDma || null, baseTxt: gDma ? gDma.toFixed(1) : null, baseLabel: '200일 평균', spread: num(gsr.spread),
       sig: gSig, state: { red: '안전자산 도피', green: '안정', yellow: '관찰', n: '수신 실패' }[gSig], lv: SIG_LV[gSig], asOf: (lastOf(ser(gsr.series)) || {}).date });
     // 카드 2~4: 현재 vs 3일 평균 — 원본은 비율을 앞단에서 다시 계산하고 신호도 다시 판정한다
@@ -134,11 +134,11 @@
         base: mma3 ? mma3.cur : null, baseTxt: mma3 ? o.fmt(mma3.cur) : null, baseLabel: '3일 평균', spread,
         sig, state: o.labels[sig], lv: SIG_LV[sig], asOf: (lastOf(s) || {}).date };
     };
-    out.push(ratio(d.copperGold, { key: 'cg', name: '구리/금 비율', role: '글로벌 성장 · 장기금리 프록시', fmt: v => (v * 1000).toFixed(2), above: 'green', below: 'red',
+    out.push(ratio(d.copperGold, { key: 'cg', name: '구리/금 비율', role: '경기 낙관도', fmt: v => (v * 1000).toFixed(2), above: 'green', below: 'red',
       labels: { red: '수축 압력', green: '성장 팽창', yellow: '혼조', n: '수신 실패' } }));
-    out.push(ratio(d.usdcnh, { key: 'cnh', name: 'USD/CNH', role: '역외 위안화 · 신흥국 유동성 밸브', fmt: v => v.toFixed(4), above: 'red', below: 'green',
+    out.push(ratio(d.usdcnh, { key: 'cnh', name: 'USD/CNH', role: '위안화 · 아시아 달러 부담', fmt: v => v.toFixed(4), above: 'red', below: 'green',
       labels: { red: '위안화 약세', green: '위안화 강세', yellow: '관찰', n: '수신 실패' } }));
-    out.push(ratio(d.spyEem, { key: 'se', name: 'SPY / EEM', role: '글로벌 자본 이동 나침반', fmt: v => v.toFixed(2), above: 'yellow', below: 'green',
+    out.push(ratio(d.spyEem, { key: 'se', name: 'SPY / EEM', role: '미국 주식 대 신흥국 주식', fmt: v => v.toFixed(2), above: 'yellow', below: 'green',
       labels: { yellow: '미국 쏠림', green: '자본 확산', red: '경계', n: '수신 실패' } }));
     return {
       cards: out,
@@ -222,8 +222,8 @@
     const d = src.t3 || {}, ae = d.asiaEngine || {}, ee = d.euroEngine || {};
     // 원본 engKpi: 차이는 AUD·EUR 소수 4자리, KOSPI 1자리, FEZ 2자리로 반올림. 표시 자릿수는 |값|>100 이면 1, 아니면 4
     // (FEZ 는 차이를 2자리로 반올림하므로 표시도 2자리로 맞춘다 — 원본은 63.3000 처럼 4자리)
-    const factory = engine('글로벌 팩토리 & 공급망', ae.aud, ae.kospi, { a: 'AUD/USD', ad: 4, adp: 4, b: 'KOSPI', bd: 1, bdp: 1 });
-    const demand = engine('글로벌 수요 & 자본 밸런스', ee.eurusd, ee.fez, { a: 'EUR/USD', ad: 4, adp: 4, b: 'FEZ', bd: 2, bdp: 2 });
+    const factory = engine('아시아 제조 경기', ae.aud, ae.kospi, { a: 'AUD/USD', ad: 4, adp: 4, b: 'KOSPI', bd: 1, bdp: 1 });
+    const demand = engine('유럽 경기 · 자본 흐름', ee.eurusd, ee.fez, { a: 'EUR/USD', ad: 4, adp: 4, b: 'FEZ', bd: 2, bdp: 2 });
     const dates = [factory.asOf, demand.asOf].filter(Boolean).sort();
     return { factory, demand, asOf: dates[0] || null, ok: !!(factory.asOf || demand.asOf) };
   };

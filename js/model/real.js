@@ -202,12 +202,12 @@
   /* ---------- 인플레이션 표 + PPI−CPI ----------
      원본 loadT1 INFL_ROWS · 추세(±0.01 기준 냉각/가열/고착) · PPI−CPI 스프레드 */
   const INFL = [
-    ['ppi', 'PPI', '생산자물가지수', 'PPIFIS', '생산자물가 최종수요(헤드라인 PPI)예요. CPI에 1~3개월 앞서요.'],
-    ['cpi', 'CPI', '소비자물가지수', 'CPIAUCSL', '가장 넓은 범위의 물가 지수예요. 연준 정책 판단에 참고해요.'],
-    ['coreCpi', 'Core CPI', '근원 소비자물가', 'CPILFESL', '식품·에너지를 뺀 값이에요. 기저 물가 흐름을 봐요.'],
-    ['pce', 'PCE', '개인소비지출 물가', 'PCEPI', '소비 패턴 변화를 반영해요. CPI보다 주거비 비중이 낮아요.'],
-    ['corePce', 'Core PCE', '근원 PCE', 'PCEPILFE', '연준 공식 2% 목표 지표예요. FOMC 성명의 기준값이에요.'],
-    ['wages', '시간당 임금', '평균 시간당 임금', 'CES0500000003', '서비스 물가의 핵심 동력이에요. 매달 고용보고서에서 나와요.'],
+    ['ppi', 'PPI', '생산자물가지수', 'PPIFIS', '생산·도매 단계에서 매겨지는 가격이에요. 소비자 가격보다 먼저 움직이는 편이에요.'],
+    ['cpi', 'CPI', '소비자물가지수', 'CPIAUCSL', '도시 가계가 사는 상품·서비스 전반의 가격이에요. 뉴스에 가장 자주 나오는 물가예요.'],
+    ['coreCpi', 'Core CPI', '근원 소비자물가', 'CPILFESL', '값이 크게 출렁이는 식품·에너지를 빼고 계산해요. 바탕에 깔린 물가 흐름을 볼 때 써요.'],
+    ['pce', 'PCE', '개인소비지출 물가', 'PCEPI', '가계가 실제로 돈을 쓴 비율대로 품목 무게를 매겨요. 집세 몫이 CPI보다 작아요.'],
+    ['corePce', 'Core PCE', '근원 PCE', 'PCEPILFE', '연준이 2% 목표를 맞췄는지 잴 때 쓰는 잣대예요.'],
+    ['wages', '시간당 임금', '평균 시간당 임금', 'CES0500000003', '인건비는 서비스 가격에 그대로 얹혀요. 매달 고용보고서에 함께 실려요.'],
   ];
   M.infl = function (src) {
     const I = (src.liq || {}).inflation || {};
@@ -224,7 +224,7 @@
     const ppi = num((I.ppi || {}).curYoY), cpi = num((I.cpi || {}).curYoY);
     const sp = ppi != null && cpi != null ? +(ppi - cpi).toFixed(2) : null;
     const spread = { v: sp, st: sp == null ? null : sp > 0 ? '전가 압력' : '마진 압박', lv: sp == null ? 'neu' : sp > 0 ? 'warn' : 'good',
-      note: sp == null ? '' : sp > 0 ? '기업 → 소비자 가격 전가 압력이 있어요' : '기업 마진이 눌리는 국면이에요' };
+      note: sp == null ? '' : sp > 0 ? '생산 단계 가격이 더 빨리 올라, 시차를 두고 소비자 가격에 얹힐 수 있어요' : '생산자 판매가격 오름폭이 더 작아, 생산자 쪽 이익 폭이 좁아지는 쪽이에요' };
     const by = t => rows.filter(r => r.trend === t);
     return { rows, spread, heat: by('가열'), cool: by('냉각'), sticky: by('고착'), n: rows.filter(r => r.trend).length,
       asOf: maxStr(rows.map(r => r.asOf)), releasedAt: maxStr(rows.map(r => r.released)) };

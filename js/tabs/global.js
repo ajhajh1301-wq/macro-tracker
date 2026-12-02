@@ -17,18 +17,18 @@
   const allNull = a => !a || !a.some(isNum);
   const mdShort = d => (d ? fMD(d) : '');
 
-  /* ---------- 글로벌 유동성과 위험 선호 ---------- */
+  /* ---------- 달러 지수 비교와 위험 심리 ---------- */
   sections.push({
-    id: 'gl-liq', nav: '유동성·위험 선호', title: '글로벌 유동성과 위험 선호',
+    id: 'gl-liq', nav: '유동성·위험 선호', title: '달러 지수 비교와 위험 심리',
     needs: ['t3'], freq: 'daily',
     build(src) {
       const g = MT.model.gdiv(src), c = MT.model.gcards(src);
       MT.vm = MT.vm || {}; MT.vm.gdiv = g; MT.vm.gcards = c;
 
       const s1 = !g.ok ? '달러 지수 데이터를 받지 못했어요.'
-        : g.state === 'div' ? `DXY는 제자리·하락인데 Broad Dollar만 오르는 <b>악성 다이버전스</b>가 <b>${g.run}거래일째</b>예요.`
-        : g.state === 'rev' ? `DXY는 제자리·상승인데 Broad Dollar는 내리는 <b>역방향 다이버전스</b>가 <b>${g.run}거래일째</b>예요.`
-        : '두 달러 지수 사이에 <b>다이버전스 신호는 없어요</b>.';
+        : g.state === 'div' ? `주요국 통화로 잰 달러는 잠잠한데 신흥국까지 넣은 달러만 강해지는 중이에요. <b>악성 다이버전스</b> <b>${g.run}거래일째</b>예요.`
+        : g.state === 'rev' ? `주요국 통화로 잰 달러는 버티는데 신흥국까지 넣은 달러는 약해지는 중이에요. <b>역방향 다이버전스</b> <b>${g.run}거래일째</b>예요.`
+        : '두 달러 지수가 지금은 <b>엇갈리지 않아요</b>.';
       const s2 = !c.nOk ? '' : c.nRisk === 0 ? ` 위험 선호 4대 지표는 <b>모두 안정 쪽</b>이에요.`
         : ` 위험 선호 4대 지표 중 <b>${c.nRisk}개</b>가 경계 쪽이에요.`;
 
@@ -44,11 +44,11 @@
           const nS = arrs.length;
           const names = ['DXY', 'Broad Dollar', 'S&P 500'];
           const lb = [];
-          if (w.nDiv) lb.push({ lv: 'bad', name: '악성: 표면적 달러 안정 속 신흥국 실질 통화 압박 심화' });
-          if (w.nRev) lb.push({ lv: 'good', name: '역방향: 신흥국 통화 강세, EM 자본 유입·위험 선호 랠리' });
+          if (w.nDiv) lb.push({ lv: 'bad', name: '악성: 신흥국 통화만 약해지는 구간' });
+          if (w.nRev) lb.push({ lv: 'good', name: '역방향: 신흥국 통화가 힘을 받는 구간' });
           const notes = ['음영은 원본 판정(10일 이동평균을 3거래일 전과 비교)을 일별 데이터로 계산했어요.'];
           if (!w.nDiv && !w.nRev) notes.push('이 기간에는 다이버전스 구간이 없어요.');
-          if (g.broadLag) notes.push(`Broad Dollar는 ${fKMD(g.broadLag)}까지 발표돼 그 뒤는 직전 값으로 이었어요.`);
+          if (g.broadLag) notes.push(`Broad Dollar는 ${fKMD(g.broadLag)} 뒤로 연준 발표가 아직 없어 마지막 값을 옆으로 이어 그렸어요.`);
           if (on) notes.push('S&P 500도 시작일=100으로 맞췄어요.');
           if (t.sampled) notes.push(SAMPLED);
           return { aria: `DXY와 Broad Dollar${on ? ', S&P 500' : ''}, 시작일 100 기준, ${r}`, labels: t.labels, xFmt: r === '3M' ? fMD : fShort, tipFmt: fD,
@@ -75,17 +75,17 @@
     },
   });
 
-  /* ---------- 글로벌 실물 경기와 자본 동조화 ---------- */
+  /* ---------- 아시아·유럽 경기 동조화 ---------- */
   sections.push({
-    id: 'gl-sync', nav: '실물·자본 동조화', title: '글로벌 실물 경기와 자본 동조화',
+    id: 'gl-sync', nav: '실물·자본 동조화', title: '아시아·유럽 경기 동조화',
     needs: ['t3'], freq: 'daily',
     build(src) {
       const m = MT.model.sync(src);
       MT.vm = MT.vm || {}; MT.vm.sync = m;
       const f = m.factory, d = m.demand;
       const sum = f.badge === d.badge
-        ? (f.badge === '혼조' ? '공급망과 비미국 자본 사이클 모두 방향이 엇갈리는 <b>혼조</b>예요.' : `공급망과 비미국 자본 사이클 모두 <b>${f.badge}</b> 신호예요.`)
-        : `글로벌 팩토리는 <b>${f.badge}</b>, 글로벌 수요는 <b>${d.badge}</b> 신호예요.`;
+        ? (f.badge === '혼조' ? '아시아와 유럽 둘 다 두 지표가 따로 놀아 <b>혼조</b>예요.' : `아시아와 유럽이 나란히 <b>${f.badge}</b> 쪽이에요.`)
+        : `아시아 제조는 <b>${f.badge}</b>, 유럽은 <b>${d.badge}</b> 쪽이에요.`;
 
       const kpi = k => `<div class="inbox"><div class="label">${esc(k.name)}${k.date ? ` <span class="xs muted" style="font-weight:500">${esc(mdShort(k.date))}</span>` : ''}</div>
         <div class="strong" style="font-size:18px">${isNum(k.cur) ? nf(k.cur, k.dp) : '—'}</div>${isNum(k.delta) ? delta(k.delta, k.dp, '') : ''}
@@ -106,15 +106,15 @@
           return { aria: `${e.a.name}와 ${e.b.name} 동조화, 시작일 100 기준, ${r}`, labels: t.labels, xFmt: r === '3M' ? fMD : fShort, tipFmt: fD, fmt: v => v.toFixed(1), height: 200,
             series: [{ name: e.a.name + ' (지수)', color: SER[0], data: t.arrs[0] }, { name: e.b.name + ' (지수)', color: SER[1], data: t.arrs[1] }],
             extraRows: [{ name: e.a.name + ' 실제 값', data: t.arrs[2], fmt: v => nf(v, e.a.dp) }, { name: e.b.name + ' 실제 값', data: t.arrs[3], fmt: v => nf(v, e.b.dp) }], bands: t.bands,
-            legendBands: [{ lv: 'good', name: '성장 확증 (동반 상승)' }, { lv: 'bad', name: '침체 확증 (동반 하락)' }], note: notes.join(' ') };
+            legendBands: [{ lv: 'good', name: '성장 확증 · 둘 다 오름' }, { lv: 'bad', name: '침체 확증 · 둘 다 내림' }], note: notes.join(' ') };
         };
         return `<div class="card"><div class="card-hd"><div><h3>${esc(e.name)}</h3><div class="sub">${sub}</div></div><div class="r">${badge(e.badge, e.lv)}${withInfo ? infoBtn('sync') : ''}</div></div>
           <div class="grid g2">${kpi(e.a)}${kpi(e.b)}</div>
-          ${e.asOf ? chartBox(key, { periods: e.ranges, def: '3Y' }) : '<div class="empty">차트 데이터를 받지 못했어요</div>'}</div>`;
+          ${e.asOf ? chartBox(key, { periods: e.ranges, def: '3Y' }) : '<div class="empty">차트를 그릴 값이 없어요</div>'}</div>`;
       };
       const body = `<div class="grid g2 stack-m">
-        ${eng(f, 'gl-sync-factory', '아시아 원자재·중간재 사이클 · 실물 실적 3~6개월 선행', true)}
-        ${eng(d, 'gl-sync-demand', '비미국 실물·자본 동조화 · 글로벌 유동성 1~3개월 선행', false)}
+        ${eng(f, 'gl-sync-factory', 'AUD/USD × KOSPI · 원본은 실적보다 3~6개월 앞선다고 봐요', true)}
+        ${eng(d, 'gl-sync-demand', 'EUR/USD × FEZ · 원본은 유동성보다 1~3개월 앞선다고 봐요', false)}
       </div>`;
       return { sum, body, asOf: m.asOf, partial: !f.asOf || !d.asOf };
     },
@@ -126,21 +126,21 @@
     renderChart('gl-liq-dxy');
   };
 
-  MT.info.gdiv = { t: '글로벌 유동성 다이버전스', b: `<p><b>DXY</b>는 유로·엔·파운드 같은 선진국(G10) 통화만 반영한 좁은 달러예요. <b>Broad Dollar</b>는 신흥국 통화까지 넣은 연준의 넓은 달러예요. 둘이 벌어지면 겉으로 보이는 달러와 신흥국이 실제로 느끼는 달러 압박이 다르다는 뜻이에요.</p>
-    <div class="guide mt12"><b>판정</b><span>하루짜리 출렁임을 걸러 내려고 10일 이동평균을 3거래일 전과 비교해요. 선은 일별 값 그대로예요.</span></div>
-    <div class="guide"><b>악성 (빨강)</b><span>DXY 10일선은 제자리·하락, Broad는 상승. 자본이 미국 국채·달러 현금으로 피하는 국면이에요. 원본은 신흥국 붕괴와 강달러에 의한 기업 이익 훼손으로 미국 증시도 함께 빠질 수 있다고 보고, 비중 축소·달러 현금·단기채 대피로 해석해요.</span></div>
-    <div class="guide"><b>역방향 (초록)</b><span>DXY 10일선은 제자리·상승, Broad는 하락. 글로벌 신용 조건이 풀리는 동기화 성장 국면이에요. 원본은 미국·신흥국 동반 상승(신흥국 베타가 더 큼)으로 해석해요.</span></div>
-    <div class="guide"><b>S&amp;P 500</b><span>‘S&amp;P 500 함께 보기’를 켜면 음영 구간과 주가 흐름을 직접 대조할 수 있어요.</span></div>
-    <p class="mt12 small muted">원본은 세로축 두 개를 썼지만, 축 배율에 따라 상관관계가 꾸며져 보일 수 있어 시작일=100 한 축으로 바꿨어요. Broad Dollar는 연준이 주 단위로 발표해 DXY보다 며칠 늦어요. 위 배지는 가장 최근 거래일의 판정이에요.</p>` };
-  MT.info.gcards = { t: '위험 선호 4대 지표', b: `<div class="guide"><b>금/은 비율</b><span>금 1온스로 살 수 있는 은의 온스 수예요. 금은 순수 안전자산, 은은 산업재 성격도 있어 위험 회피 강도를 보여 줘요. 200일 평균보다 높으면 ‘안전자산 도피’, 낮으면 ‘안정’. 80 이상은 역사적 위험 수준(2008·2020)이고, 급등은 주가 하락을 3~6개월 앞서요.</span></div>
-    <div class="guide"><b>구리/금 비율</b><span>경기에 민감한 구리와 안전자산 금의 비율이에요. 글로벌 성장 기대와 장기금리 방향을 6~12개월 앞서요. 3일 평균보다 높으면 ‘성장 팽창’(금리 상승 압력), 낮으면 ‘수축 압력’. 값은 비율×1000이에요.</span></div>
-    <div class="guide"><b>USD/CNH</b><span>홍콩 역외 위안화 실세 환율로, 신흥국 달러 유동성의 밸브예요. 3일 평균보다 높으면 ‘위안화 약세’(신흥국 달러 부채 부담↑), 낮으면 ‘위안화 강세’. 7.35 이상은 역사적 긴장 임계점이에요.</span></div>
-    <div class="guide"><b>SPY/EEM</b><span>미국 주식 대 신흥국 주식의 상대 강도예요. 3일 평균보다 높으면 ‘미국 쏠림’(달러 강세 동반), 낮으면 ‘자본 확산’. 다이버전스 차트의 역방향(초록) 구간과 SPY/EEM 하락 전환이 겹칠 때 신흥국 신호의 신뢰도가 가장 높다고 봐요.</span></div>
-    <p class="mt12 small muted">원본은 비교 기준을 ‘3MMA’라고 적지만 실제 계산은 최근 3개 관측값(3거래일) 평균이라 ‘3일 평균’으로 적었어요. 원본처럼 이 평균을 소수 4자리로 반올림해 비교해서, 값이 작은 구리/금은 평균이 0.0015(×1000 = 1.50)처럼 거칠게 잡혀요.</p>` };
-  MT.info.sync = { t: '동조화 차트 읽는 법', b: `<p>두 지표를 시작일=100으로 맞춰 겹쳤어요. 두 지표의 10일 이동평균이 3거래일 전보다 <b>함께 오르면 초록(성장 확증)</b>, <b>함께 내리면 빨강(침체 확증)</b>, 엇갈리면 음영 없이 혼조예요. 배지는 가장 최근 거래일 판정이에요.</p>
-    <div class="guide mt12"><b>글로벌 팩토리</b><span>실물 실적을 3~6개월 앞서요. AUD/USD는 중국·신흥국의 철광석·구리 수요 체온계, KOSPI는 반도체·디스플레이 같은 IT·중간재 수요를 보여 줘요. 동반 하락은 3~6개월 뒤 S&amp;P 500 기업 이익 하향 경고, 동반 상승은 실적 상향 사이클 예고로 읽어요.</span></div>
-    <div class="guide"><b>글로벌 수요</b><span>글로벌 유동성을 1~3개월 앞서요. EUR/USD 상승은 달러 독주가 끝나고 자본이 비미국 자산으로 옮겨 가는 신호, FEZ(유로스톡스 50)는 유럽 대형주 실적이에요. 동반 상승은 신흥국·위험자산 유동성 랠리 예고, 동반 하락은 자본의 미국 회귀로 읽어요.</span></div>
-    <p class="mt12 small muted">카드의 차이는 최근 3개 관측값(3거래일) 평균 대비예요. 원본은 이를 ‘3MMA’라고 적어요. 카드 값은 차트와 같은 데이터의 마지막 값이에요.</p>` };
+  MT.info.gdiv = { t: 'DXY와 Broad Dollar가 갈릴 때', b: `<p><b>DXY</b>는 유로·엔·파운드 등 선진국 통화 6개로 잰 달러 값이에요. <b>Broad Dollar</b>는 연준이 중국·멕시코 같은 신흥국 통화까지 교역 비중대로 섞어 만든 달러 값이고요. 평소엔 함께 움직여서, 둘이 갈라지면 그 차이는 대개 신흥국 통화에서 나와요.</p>
+    <div class="guide mt12"><b>판정</b><span>두 지수의 10일 이동평균을 각각 3거래일 전 값과 견줘 방향을 정해요. 차트의 선은 평균이 아니라 매일의 실제 값이에요.</span></div>
+    <div class="guide"><b>악성 (빨강)</b><span>DXY 평균은 그대로거나 내렸는데 Broad 평균은 올랐어요. 선진국 통화만 보면 조용하지만 신흥국 통화는 약해지고 있다는 뜻이에요. 원본 사이트는 이 구간을 신흥국의 달러 부담이 커지고 위험자산 전반이 흔들릴 수 있는 신호로 봐요.</span></div>
+    <div class="guide"><b>역방향 (초록)</b><span>DXY 평균은 그대로거나 올랐는데 Broad 평균은 내렸어요. 신흥국 통화가 상대적으로 강해지는 중이라, 원본 사이트는 신흥국으로 돈이 흘러드는 위험 선호 신호로 봐요.</span></div>
+    <div class="guide"><b>S&amp;P 500</b><span>버튼을 켜면 S&amp;P 500도 시작일=100으로 겹쳐 그려요. 음영 구간 뒤에 주가가 어떻게 움직였는지 눈으로 비교해 볼 수 있어요.</span></div>
+    <p class="mt12 small muted">원본 차트는 세로축이 두 개였어요. 축 눈금을 잡는 방식에 따라 두 선이 붙어 보이기도, 멀어 보이기도 해서 여기선 시작일=100 한 축으로 그렸어요. Broad Dollar는 연준이 일주일에 한 번 몰아서 공개해 DXY보다 며칠 늦게 따라와요. 배지는 마지막 거래일 기준이에요.</p>` };
+  MT.info.gcards = { t: '위험 선호 4대 지표', b: `<div class="guide"><b>금/은 비율</b><span>금 값을 은 값으로 나눈 숫자예요. 은은 공업용 수요가 커서 경기가 식으면 금보다 더 약해지는 편이라, 이 비율이 오르면 시장이 몸을 사린다는 뜻으로 읽어요. 200일 평균보다 위면 ‘안전자산 도피’, 아래면 ‘안정’이에요(판정은 원본 서버가 매긴 값 그대로). 2008년과 2020년 급락장 때는 80을 넘었어요.</span></div>
+    <div class="guide"><b>구리/금 비율</b><span>경기를 타는 구리를 안전자산인 금으로 나눈 숫자예요. 경기 기대가 커질 때 오르는 경향이 있어 장기 금리와 비슷한 방향으로 가요. 최근 3일 평균보다 높으면 ‘성장 팽창’, 낮으면 ‘수축 압력’이에요. 값이 아주 작아서 1000을 곱해 보여 줘요.</span></div>
+    <div class="guide"><b>USD/CNH</b><span>중국 본토 밖(주로 홍콩)에서 거래되는 위안화 환율이에요. 본토 환율보다 당국 개입이 적어 시장 분위기가 먼저 드러나요. 숫자가 오르면 위안화가 약해진 거예요. 최근 3일 평균보다 높으면 ‘위안화 약세’, 낮으면 ‘위안화 강세’예요. 위안화가 약해지면 달러 빚이 있는 신흥국의 부담이 커지는 쪽으로 봐요. 원본은 7.35를 경계선으로 둬요.</span></div>
+    <div class="guide"><b>SPY/EEM</b><span>미국 주식 ETF(SPY)를 신흥국 주식 ETF(EEM)로 나눈 숫자예요. 오르면 돈이 미국으로 몰리는 중이고, 내리면 신흥국까지 퍼지는 중이에요. 최근 3일 평균보다 높으면 ‘미국 쏠림’, 낮으면 ‘자본 확산’이에요. 위 차트가 초록(역방향)일 때 이 비율까지 꺾이면 두 신호가 같은 쪽을 가리키는 셈이에요.</span></div>
+    <p class="mt12 small muted">원본 화면엔 ‘3MMA’라고 쓰여 있지만 실제로는 최근 3거래일 값의 평균이라 여기선 ‘3일 평균’이라고 불러요. 평균을 소수 넷째 자리까지 반올림한 뒤 비교하는 방식도 원본과 같아서, 값이 작은 구리/금은 평균이 0.0015(화면엔 1.50)처럼 뭉툭하게 잡혀요.</p>` };
+  MT.info.sync = { t: '동조화 차트 읽는 법', b: `<p>두 지표를 시작일=100으로 맞춰 한 차트에 그렸어요. 각자 10일 이동평균을 3거래일 전 값과 견줘서 <b>둘 다 올랐으면 초록(성장 확증)</b>, <b>둘 다 내렸으면 빨강(침체 확증)</b>으로 칠하고, 방향이 갈리면 칠하지 않아요(혼조). 배지는 마지막 거래일 판정이에요.</p>
+    <div class="guide mt12"><b>아시아 제조</b><span>호주 달러는 철광석·석탄 수출 비중이 커서 중국 경기를 따라가는 편이고, KOSPI는 반도체 같은 수출 제조업 비중이 커요. 둘이 같이 오르면 세계 제조 경기가 살아나는 쪽, 같이 내리면 식는 쪽으로 읽어요. 원본은 이 조합이 기업 실적보다 3~6개월 먼저 움직인다고 봐요.</span></div>
+    <div class="guide"><b>유럽 경기·자본</b><span>EUR/USD가 오르면 유로 대비 달러가 약해진 거예요. FEZ는 유로존 대형주 50개(유로스톡스 50)를 담은 ETF예요. 둘이 같이 오르면 돈이 미국 밖으로 퍼지는 쪽, 같이 내리면 다시 미국으로 모이는 쪽으로 읽어요. 원본은 이 조합이 글로벌 유동성보다 1~3개월 앞선다고 봐요.</span></div>
+    <p class="mt12 small muted">카드의 차이는 최근 3거래일 평균과 비교한 값이에요(원본 표기는 ‘3MMA’). 카드 숫자와 차트 마지막 점은 같은 데이터에서 나와요.</p>` };
 
   MT.tabs.global = { sections };
 })();

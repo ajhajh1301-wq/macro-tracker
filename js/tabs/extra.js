@@ -69,7 +69,7 @@
       <p class="xs muted mt4">${esc(r.src)}${r.prevNote ? ' · 이전 ' + esc(r.prevNote) : ''}${r.url ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener" style="text-decoration:underline">출처</a>` : ''}</p></div>`;
   }
   ex.resultHtml = resultHtml;
-  const pendingHtml = () => `<p class="xs muted" style="margin:0 0 6px">결과 검증 대기 — FRED 공식 값이 반영되면 보여 드려요</p>`;
+  const pendingHtml = () => `<p class="xs muted" style="margin:0 0 6px">발표값 확인 중이에요 · FRED에 올라오면 표시해요</p>`;
   function evHtml(e) {
     return `<div class="ev"><span class="tag">${esc(e.tag || '기타')}</span><span class="ttl">${esc(e.name)}${e.estimated ? ' <span class="tag" style="font-weight:500">추정</span>' : ''}</span>${e.imp === 'high' ? badge('중요', 'warn') : ''}${e.val != null ? `<span class="val">${esc(e.val)}</span>` : ''}</div>
       ${e.result ? resultHtml(e.result) : e.pending ? pendingHtml() : ''}`;
@@ -173,7 +173,7 @@
   }
   MT.sheets.auction = async () => {
     const [s, r] = await Promise.allSettled([MT.api.get('auctions'), MT.api.get('auctionResults')]);
-    if (s.status !== 'fulfilled' && r.status !== 'fulfilled') throw new Error('경매 데이터를 받지 못했어요 · ' + ((s.reason && s.reason.message) || '잠시 뒤 다시 시도해 주세요'));
+    if (s.status !== 'fulfilled' && r.status !== 'fulfilled') throw new Error('국채 경매 정보를 불러오지 못했어요 · ' + ((s.reason && s.reason.message) || '잠시 뒤 다시 시도해 주세요'));
     auc.b = M.auctionBook({ auctions: s.status === 'fulfilled' ? s.value.data : null, auctionResults: r.status === 'fulfilled' ? r.value.data : null });
     auc.sel = auc.b.today; auc.type = '전체'; Object.assign(auc, ymOf(auc.sel));
     const head = [auc.b.updated ? `결과 ${whenKST(auc.b.updated)}` : '', auc.b.schedUpdated ? `일정 ${whenKST(auc.b.schedUpdated)} 기준` : ''].filter(Boolean).join(' · ');
@@ -212,17 +212,17 @@
         <div class="list">${up.map(({ d, x }) => { const [s, l] = M.auctionBook.status(x, today); return `<div class="li"><span class="ico">${esc(x.type || '—')}</span><div class="main"><div class="ttl">${esc(x.termKo || x.term)}</div>
           <div class="desc">${esc(X.relDay(d, today))} ${esc(X.dayLabel(d))} · ${x.amountB != null ? amt(x.amountB) : '발행액 미발표'} · 결제 ${x.settle ? esc(fMD(x.settle)) : '—'}</div></div>${badge(s, l)}</div>`; }).join('')}</div>
         <button class="more" data-act="sheet" data-key="auction">경매 달력 전체 보기 ${ICON.chev}</button></div>` : '';
-      const lcHtml = lc ? `<div class="card mt12"><div class="card-hd"><div><h3>최근 이표채 경매 결과</h3><div class="sub">${esc(X.dayLabel(lc.date))} · ${esc(lc.title)}</div></div></div>${aucCard(lc, today)}</div>` : '';
+      const lcHtml = lc ? `<div class="card mt12"><div class="card-hd"><div><h3>직전 이표채 경매</h3><div class="sub">${esc(X.dayLabel(lc.date))} · ${esc(lc.title)}</div></div></div>${aucCard(lc, today)}</div>` : '';
       return { sum, body: banner + lcHtml + upHtml, asOf: b.asOf, partial: b.partial };
     },
   };
 
   MT.info.auction = {
-    t: '국채 경매', b: `<p>미 재무부 국채 경매 일정과 결과예요. 응찰 배율과 낙찰 금리로 국채 수요를 가늠해요.</p>
-      <div class="guide mt12"><b>응찰배율</b><span>응찰 금액 ÷ 낙찰 금액. 높을수록 수요가 많아요. 최근 6회 평균과 비교한 등급(강함·보통·약함)은 원본 데이터가 매긴 값이에요.</span></div>
-      <div class="guide"><b>테일</b><span>낙찰 금리 − 발행 전 거래(WI) 금리. 플러스가 클수록 시장 예상보다 비싸게(높은 금리로) 팔렸다는 뜻이에요. 0.5bp 이하 양호 · 1.5bp 이하 보통 · 그 이상 부진.</span></div>
-      <div class="guide"><b>낙찰 구성</b><span>간접(해외 중앙은행·기관)이 많으면 수요가 건강하고, 프라이머리 딜러(PD) 몫이 크면 남은 물량을 딜러가 떠안았다는 뜻이에요.</span></div>
-      <p class="mt8 small muted">Bill(1년 이하 단기물)은 거의 매일 열려요. 발행액이 아직 발표되지 않은 경매는 ‘발행액 미발표’로 보여 드려요.</p>` };
+    t: '국채 경매', b: `<p>미 재무부가 국채를 새로 팔 때 여는 경매의 일정과 결과예요. 얼마나 많이 몰렸는지, 어떤 금리에 팔렸는지를 보면 국채를 사려는 힘이 어느 정도인지 알 수 있어요.</p>
+      <div class="guide mt12"><b>응찰배율</b><span>들어온 주문 금액을 실제로 판 금액으로 나눈 값이에요. 클수록 사려는 사람이 많았다는 뜻이에요. 강함·보통·약함 등급은 원본 데이터가 최근 6회 평균과 견줘 매긴 거예요.</span></div>
+      <div class="guide"><b>테일</b><span>낙찰 금리에서 경매 직전 시장 금리(WI)를 뺀 값이에요. 플러스로 클수록 예상보다 높은 금리, 즉 싼 값을 줘야 팔렸다는 뜻이라 수요가 약했던 거예요. 0.5bp 이하 양호 · 1.5bp 이하 보통 · 그보다 크면 부진.</span></div>
+      <div class="guide"><b>낙찰 구성</b><span>간접 입찰자(해외 중앙은행·기관 등)가 많이 가져가면 바깥 수요가 탄탄한 거예요. 프라이머리 딜러(PD) 몫이 크면 다른 데서 안 사 간 물량을 딜러가 받아 낸 거예요.</span></div>
+      <p class="mt8 small muted">Bill(만기 1년 이하)은 거의 매일 열려요. 발행액이 아직 공개되지 않은 경매는 ‘발행액 미발표’로 적어요.</p>` };
 
   /* =========================================================
      뉴스 — 시트 · 읽음 · 새 소식 표시
@@ -288,7 +288,7 @@
           ${n.pub ? `<div class="xs muted mt4">${esc(whenKST(n.pub))}</div>` : ''}
           ${n.url ? `<a class="btn-sm mt8" href="${esc(n.url)}" target="_blank" rel="noopener">전체 기사 보기 ${ICON.chev}</a>` : ''}` : ''}
       </div></div>`;
-    }).join('') : `<div class="empty">이 조건의 기사가 없어요.${nw.time !== 'all' ? '<br>기간을 늘려 보세요.' : ''}</div>`;
+    }).join('') : `<div class="empty">고른 조건에 맞는 기사가 없어요.${nw.time !== 'all' ? '<br>기간을 늘려 보세요.' : ''}</div>`;
     return `<div class="chips on-card mt12" role="group" aria-label="분류">${NM.NEWS_TABS.map(([id, nm]) => `<button type="button" class="chip" aria-pressed="${id === nw.tab}" data-act="x-news-tab" data-val="${id}">${esc(nm)}</button>`).join('')}</div>
       <div class="row mt8"><div class="seg" role="group" aria-label="기간">${NM.NEWS_TIME.map(([id, nm]) => `<button type="button" aria-pressed="${id === nw.time}" data-act="x-news-time" data-val="${id}">${esc(nm)}</button>`).join('')}</div>
         <span class="small muted" style="margin-left:auto">${L.length}건</span></div>

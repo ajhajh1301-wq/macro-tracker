@@ -21,7 +21,7 @@
         : `현금을 들고 있으려는 압력이 <b>10점 중 ${sc.toFixed(1)}점</b>으로 ${m.state === '고압' ? '높아요' : m.state === '중간' ? '중간 수준이에요' : '낮아요'}.`;
 
       if (m.tipsSeries.length >= 2) {
-        CH['risk-cash-tips'] = () => ({ aria: `TIPS 10년 실질금리 최근 ${m.tipsSeries.length}거래일`, labels: m.tipsSeries.map(d => d.date), xFmt: fMD, tipFmt: fD,
+        CH['risk-cash-tips'] = () => ({ aria: `최근 ${m.tipsSeries.length}거래일 TIPS 10년물 실질금리 추이`, labels: m.tipsSeries.map(d => d.date), xFmt: fMD, tipFmt: fD,
           fmt: v => v.toFixed(2) + '%', axisFmt: v => v.toFixed(1), height: 110, xTicks: 3,
           series: [{ name: 'TIPS 10년 실질금리', color: SER[0], data: m.tipsSeries.map(d => d.v) }] });
       }
@@ -117,7 +117,7 @@
           <div class="grid g4" style="grid-template-columns:repeat(4,1fr)">${phases.map(k => `<div class="inbox" style="text-align:center;padding:12px 6px"><div class="label">${D[k].name}</div><div class="strong" style="font-size:22px;${G[k].length ? '' : 'color:var(--t3)'}">${G[k].length}</div></div>`).join('')}</div>
           ${G.unknown.length ? `<p class="xs muted mt8">판정 불명 ${G.unknown.length}곳(${G.unknown.map(esc).join('·')}) — ${esc(D.unknown.short)}.</p>` : ''}
           <details class="more-d"><summary>단계별 섹터 보기</summary><div class="d-body">${phases.concat(G.unknown.length ? ['unknown'] : []).map(k => `<div class="guide">${badge(D[k].badge, D[k].lv)}<span>${G[k].length ? G[k].map(nm).join(', ') : '해당 없음'}<br><span class="xs muted">${esc(D[k].short)}</span></span></div>`).join('')}</div></details>
-          <div class="card-hd mt20" style="margin-bottom:4px"><div><h3 style="font-size:16px">AUM 자금 흐름 · 5일</h3><div class="sub">최근 5일 평균 vs 이전 5일 평균 · 누르면 상세 분석</div></div></div>
+          <div class="card-hd mt20" style="margin-bottom:4px"><div><h3 style="font-size:16px">AUM 자금 흐름 · 5일</h3><div class="sub">직전 5일 대비 최근 5일 평균 거래대금 변화 · 섹터를 누르면 자세히</div></div></div>
           <div>${m.sorted.map(x => `<div class="hb tap" role="button" tabindex="0" data-act="sheet" data-key="sector" data-arg="${esc(x.ticker)}" aria-label="${esc(x.ticker)} ${esc(x.name)} 5일 자금 흐름 ${esc(signed(x.flowChg5))}, ${esc(x.divMeta.badge)}">
             <span class="nm">${esc(x.ticker)}<small>${esc(x.name)}</small></span>
             <span class="bar" aria-hidden="true">${SIGN_BAR(x.flowChg5, m.maxAbs, oneSign)}</span>
@@ -162,7 +162,7 @@
       <h4 class="mt20 strong">① 가격과 자금의 엇갈림</h4>
       <div class="grid g2 mt8"><div class="inbox"><div class="label">5일 가격</div><div class="strong">${pct(x.priceChg5)}</div></div><div class="inbox"><div class="label">5일 AUM 흐름</div><div class="strong">${dirTxt(x.dir5)}</div></div></div>
       <div class="mt12">${badge(dm.badge, dm.lv)}</div><p class="small mt8" style="color:var(--t2)">${esc(dm.desc)}</p>
-      <h4 class="mt20 strong">② 방향성 일치 확인 (5일·20일)</h4>
+      <h4 class="mt20 strong">② 단기(5일)·중기(20일) 방향 견주기</h4>
       <div class="grid g2 mt8"><div class="inbox"><div class="label">5일 흐름</div><div class="strong">${dirTxt(x.dir5)}</div></div><div class="inbox"><div class="label">20일 흐름</div><div class="strong">${dirTxt(x.dir20)}</div></div></div>
       <div class="mt12 row" style="gap:6px;flex-wrap:wrap">${badge(sm.label, sm.lv)}${x.aligned == null ? '' : x.aligned ? badge('단기·중기 추세 일치', 'good') : badge('단기·중기 추세 불일치', 'warn')}</div>
       <p class="small mt8" style="color:var(--t2)">${esc(sm.interp)}</p>
@@ -178,7 +178,7 @@
       const m = MT.model.lev(src);
       MT.vm.lev = m;
       const u = m.uvxy;
-      const s1 = m.signal ? `<b>${esc(m.signal)}</b>예요` : 'TQQQ/SQQQ 비율을 계산하지 못했어요';
+      const s1 = m.signal ? `<b>${esc(m.signal)}</b>예요` : 'TQQQ·SQQQ 가격이 없어 비율을 못 구했어요';
       const s2 = !u ? '' : u.chgPct == null ? '' : u.chgPct > 100 ? '기관의 하락 대비(헤지) 수요는 <b>폭증</b>했어요'
         : u.chgPct > 50 ? '기관의 하락 대비(헤지) 수요는 <b>급증</b>했어요' : u.chgPct > 20 ? '기관의 하락 대비(헤지) 수요는 <b>늘고</b> 있어요'
         : u.chgPct < -30 ? '기관의 하락 대비(헤지) 수요는 <b>줄었어요</b>' : '기관의 하락 대비(헤지) 수요는 평소와 비슷해요';
@@ -187,7 +187,7 @@
       const tq = m.ratio == null ? `<div class="card"><div class="label">TQQQ / SQQQ 비율</div><p class="small mt8">${missing('TQQQ·SQQQ 가격')}</p></div>`
         : `<div class="card"><div class="row between"><span class="label">TQQQ / SQQQ 비율</span>${badge(m.signal, m.lv)}</div>
           <div class="row" style="gap:8px;align-items:baseline;margin-top:6px"><span class="value">${m.ratio.toFixed(3)}</span>${delta(m.chg, 2, '%', '전일')}</div>
-          <div class="small muted">공격적 상승 베팅 vs 하락 베팅 강도${m.date ? ' · ' + esc(fKMD(m.date)) + (m.prevDate ? ` (전일 ${esc(fMD(m.prevDate))} 대비)` : '') : ''}</div>
+          <div class="small muted">나스닥 3배 상승 ETF ÷ 3배 하락 ETF 가격${m.date ? ' · ' + esc(fKMD(m.date)) + (m.prevDate ? ` (전일 ${esc(fMD(m.prevDate))} 대비)` : '') : ''}</div>
           ${r ? `<div class="zone mt16" role="img" aria-label="20거래일 범위의 ${r.pct.toFixed(0)}% 위치"><div class="meter"><b style="width:${r.pct}%;background:var(--blue)"></b></div><div class="zone-pin" style="left:${r.pct}%"></div></div>
           <div class="row between xs muted mt8"><span>20일 최저 ${r.min.toFixed(3)}</span><span>20일 최고 ${r.max.toFixed(3)}</span></div>
           <p class="small mt8" style="color:var(--t2)">현재 ${r.cur.toFixed(3)} — ${r.n < 20 ? r.n + '거래일' : '20일'} 범위의 ${r.pct.toFixed(0)}% 위치</p>` : ''}</div>`;
@@ -206,26 +206,26 @@
   });
 
   /* ---------- 설명 (? 버튼) ---------- */
-  MT.info.cash = { t: '현금 대피 압력', b: `<p>TIPS 10년 실질금리와 MMF 주간 자금 흐름으로 ‘현금을 들고 있고 싶은 마음’의 세기를 0~10점으로 재요. 점수가 높을수록 위험자산에서 현금으로 피하려는 압력이 커요.</p>
+  MT.info.cash = { t: '현금 대피 압력', b: `<p>물가를 뺀 10년 국채 금리(TIPS 실질금리)와 MMF로 들어온 돈을 각각 점수로 바꿔 더한 0~10점이에요. 현금성 자산이 매력적일수록, 실제로 돈이 MMF로 몰릴수록 점수가 올라가요.</p>
     <div class="guide mt12"><b>TIPS</b><span>2% 이상 7점 · 1% 이상 4점 · 0% 이상 2점 · 마이너스 0점</span></div>
     <div class="guide"><b>MMF</b><span>주간 +$50B 초과 3점 · 플러스 2점 · −$20B 초과 1점 · 그 아래 0점 (ICI 주간 소매+기관 합계)</span></div>
-    <div class="guide"><span class="badge bad"><i></i>고압</span><span>7점 이상 — 현금 대피가 강해져요</span></div>
-    <div class="guide"><span class="badge warn"><i></i>중간</span><span>4~6점 — 유동성을 지켜볼 때예요</span></div>
-    <div class="guide"><span class="badge good"><i></i>저압</span><span>3점 이하 — 위험자산에 우호적이에요</span></div>` };
-  MT.info.ratios = { t: '자본 이동 비율', b: `<div class="guide"><b>SPY/TLT</b><span>주식 대 장기국채. 오르면 Risk-On(주식 선호), 내리면 Risk-Off(채권으로 대피). 위험 선호를 가장 직관적으로 보여 줘요.</span></div>
-    <div class="guide"><b>QQQ/DIA</b><span>나스닥 대 다우. 오르면 유동성 확대·성장주 우위, 내리면 방어적인 가치주 선호예요. 금리 민감도 차이가 반영돼요.</span></div>
-    <div class="guide"><b>BTC/GOLD</b><span>디지털 자산 대 실물 안전자산. 오르면 위험 선호·유동성 확대, 내리면 안전자산 대피예요. 글로벌 M2 흐름에 민감해요.</span></div>
-    <div class="guide"><b>COPPER/GOLD</b><span>‘닥터 코퍼’. 산업 수요(구리) 대 안전자산(금) — 오르면 경기 확장 기대, 내리면 침체 우려예요. 장기 금리와 상관관계가 높아요.</span></div>
+    <div class="guide"><span class="badge bad"><i></i>고압</span><span>7점 이상 — 현금 쪽으로 돈을 끌어당기는 힘이 세요</span></div>
+    <div class="guide"><span class="badge warn"><i></i>중간</span><span>4~6점 — 현금 선호가 어느 정도 있어요</span></div>
+    <div class="guide"><span class="badge good"><i></i>저압</span><span>3점 이하 — 현금을 쥐고 있을 이유가 약해요</span></div>` };
+  MT.info.ratios = { t: '자본 이동 비율', b: `<div class="guide"><b>SPY/TLT</b><span>미국 주식(SPY)을 장기 국채(TLT)로 나눈 값이에요. 오르면 주식 쪽(Risk-On), 내리면 채권 쪽(Risk-Off)으로 돈이 기운 거예요.</span></div>
+    <div class="guide"><b>QQQ/DIA</b><span>나스닥100(QQQ)을 다우(DIA)로 나눈 값이에요. 오르면 금리·유동성에 민감한 성장주가, 내리면 전통 대형주 위주의 가치주가 앞서는 중이에요.</span></div>
+    <div class="guide"><b>BTC/GOLD</b><span>비트코인을 금으로 나눈 값이에요. 둘 다 달러 밖 자산이지만 비트코인이 훨씬 위험한 쪽이라, 오르면 위험을 감수하는 분위기, 내리면 안전한 쪽을 찾는 분위기예요.</span></div>
+    <div class="guide"><b>COPPER/GOLD</b><span>구리를 금으로 나눈 값이에요. 구리는 공장·건설에 쓰여 경기를 타고, 금은 불안할 때 찾는 자산이라 오르면 경기 확장 기대, 내리면 둔화 걱정이 커진 거예요.</span></div>
     <p class="small muted mt8">판정: 두 자산 전일 대비 등락률의 차이가 ±1%(BTC/GOLD는 ±2%)를 넘으면 한쪽으로 기운 것으로 봐요. VIX나 MOVE의 60일 Z-score가 1.5σ를 넘으면 ‘고변동성 모드’ 경고를 띄워요 — 이때는 비율 신호를 덜 믿는 게 좋아요.</p>` };
-  MT.info.sector = { t: '섹터 자금 흐름', b: `<p>섹터 ETF 11개의 최근 5일 평균 자금 흐름을 이전 5일 평균과 비교했어요. 실제 AUM 대신 거래대금(종가×거래량)으로 근사해요. 섹터를 누르면 가격과 자금 흐름의 엇갈림을 자세히 볼 수 있어요.</p>
+  MT.info.sector = { t: '섹터 자금 흐름', b: `<p>섹터 ETF 11개마다 최근 5일 평균 거래대금(종가×거래량)을 그 앞 5일 평균과 견줬어요. 실제 운용자산(AUM) 변화 대신 쓰는 어림값이에요. 섹터를 누르면 가격과 돈 흐름이 엇갈리는지 자세히 나와요.</p>
     <div class="guide mt12"><span class="badge good"><i></i>매집</span><span>가격은 내리거나 보합인데 돈이 들어와요</span></div>
     <div class="guide"><span class="badge warn"><i></i>분배</span><span>가격은 오르는데(+1% 초과) 돈이 빠져요</span></div>
     <div class="guide"><span class="badge neu"><i></i>모멘텀</span><span>가격도 오르고 돈도 들어와요</span></div>
     <div class="guide"><span class="badge bad"><i></i>투매</span><span>가격도 내리고(−1% 미만) 돈도 빠져요</span></div>
     <div class="guide"><span class="badge neu"><i></i>불명</span><span>가격이 ±1% 안 보합인데 돈이 빠져요 — 판정표에 없는 경우예요</span></div>
-    <p class="small muted mt8">상세 화면의 ‘방향성 일치’는 5일·20일 자금 흐름의 방향을 비교해요: 둘 다 유입 강한 추세 · 5일만 유입 초기 반전? · 5일만 유출 건강한 조정 · 둘 다 유출 탈출 추세.</p>` };
-  MT.info.lev = { t: '레버리지 심리 지표', b: `<p><b>TQQQ/SQQQ</b> 비율이 오르면 상승 베팅 우위(Risk-On), 내리면 하락 베팅 우위(Risk-Off)예요. 1.5 초과 강한 상승 베팅 · 1 초과 상승 베팅 · 0.7 초과 하락 베팅 · 그 아래 강한 하락 베팅 우위로 봐요.</p>
-    <p class="mt8 small muted">한계: 레버리지 ETF는 매일 리밸런싱해 오래 들고 있으면 가치가 깎여요. 단기 투기 심리만 보여 주고, 변동성이 급등하면 기계적 리밸런싱으로 신호가 왜곡될 수 있어요.</p>
-    <p class="mt12"><b>UVXY</b> 거래량이 5일 평균보다 크게 늘면 기관의 헤지 수요가 먼저 움직인다는 신호예요. +100% 초과 강한 공포 · +50% 초과 급증 · +20% 초과 증가 · −30% 미만 안도 신호로 봐요. 가격이 오르면서 거래량이 급증하는 패턴은 주가 하락에 앞서 나타나곤 해요.</p>
-    <p class="mt8 small muted">한계: 콘탱고로 구조적으로 가치가 떨어지고 VIX와 괴리가 생겨요. 수치보다 방향과 거래량 변화를 보세요.</p>` };
+    <p class="small muted mt8">상세 화면에서는 5일 흐름과 20일 흐름의 방향도 견줘요: 둘 다 유입 강한 추세 · 5일만 유입 초기 반전? · 5일만 유출 건강한 조정 · 둘 다 유출 탈출 추세.</p>` };
+  MT.info.lev = { t: '레버리지 심리 지표', b: `<p><b>TQQQ/SQQQ</b>는 나스닥100을 3배로 따라가는 상승 ETF와 하락 ETF의 가격 비율이에요. 오르면 상승 쪽(Risk-On), 내리면 하락 쪽(Risk-Off)에 건 돈이 힘을 얻은 거예요. 1.5 초과 강한 상승 베팅 · 1 초과 상승 베팅 · 0.7 초과 하락 베팅 · 그 아래 강한 하락 베팅 우위로 봐요.</p>
+    <p class="mt8 small muted">이 카드가 쓰는 건 오늘 비율, 전일 대비 변화, 최근 20일 최저·최고 사이 위치 세 가지예요. 레버리지 ETF 가격은 상품 구조상 시간이 지날수록 기준이 흘러내리므로, 몇 달 전 값과 견주기보다 최근 20일 안에서 어디쯤인지를 보세요.</p>
+    <p class="mt12"><b>UVXY</b>는 VIX 단기 선물을 1.5배로 따라가는 ETF라 하락에 대비할 때 많이 찾아요. 그래서 거래량이 직전 5일 평균보다 확 늘면 하락 대비 수요가 커진 걸로 봐요. +100% 초과 강한 공포 · +50% 초과 급증 · +20% 초과 증가 · −30% 미만 안도 신호예요.</p>
+    <p class="mt8 small muted">판정은 가격이 아니라 거래량만으로 해요. UVXY 값은 장기적으로 계속 내려가는 상품이라 가격 수준으로는 공포의 크기를 재기 어렵기 때문이에요.</p>` };
 })();

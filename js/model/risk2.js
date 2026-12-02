@@ -83,15 +83,15 @@
     const state = missing ? '수신 실패' : score >= 7 ? '고압' : score >= 4 ? '중간' : '저압';
     const lv = missing ? 'neu' : score >= 7 ? 'bad' : score >= 4 ? 'warn' : 'good';
     const desc = missing ? `${missWhat} 데이터를 받지 못해 점수를 매기지 못했어요`
-      : score >= 7 ? '현금 대피가 강해지고 있어요' : score >= 4 ? '유동성을 지켜볼 때예요' : '위험자산에 우호적인 환경이에요';
+      : score >= 7 ? '현금 쪽으로 돈을 끌어당기는 힘이 세요' : score >= 4 ? '현금 선호가 어느 정도 있어요' : '현금을 쥐고 있을 이유가 약해요';
 
     const tipsDesc = tips === null ? null
-      : tips >= 2 ? '높은 무위험 수익률 — 현금을 들고 있을 유인이 강해요'
-      : tips >= 1 ? '보통 수준 — 현금 매력이 유지돼요' : '낮은 실질금리 — 위험자산에 우호적이에요';
+      : tips >= 2 ? '물가를 빼고도 2% 넘게 받을 수 있어 국채·현금이 꽤 매력적이에요'
+      : tips >= 1 ? '실질금리가 중간 수준이라 현금도 나쁘지 않은 선택지예요' : '실질금리가 낮아 현금을 쥐고 있을 매력이 적어요';
     const mmfDesc = mmfChgB === null ? null
-      : mmfChgB > 50 ? '대규모 현금 유입 — 시장 불안 신호예요'
-      : mmfChgB > 0 ? '현금 유입이 이어져요 — 방어적 포지셔닝이에요'
-      : mmfChgB === 0 ? '주간 변화가 없어요' : '현금이 빠져나가요 — 위험자산 선호로 돌아가는 중이에요';
+      : mmfChgB > 50 ? '한 주 새 $50B 넘게 MMF로 들어왔어요 — 불안해서 현금으로 옮기는 돈이 많아요'
+      : mmfChgB > 0 ? 'MMF로 돈이 들어오는 중이에요 — 조심스러운 분위기예요'
+      : mmfChgB === 0 ? '주간 변화가 없어요' : 'MMF에서 돈이 빠지고 있어요 — 위험자산 쪽으로 옮겨 가는 흐름이에요';
 
     return {
       score: missing ? null : score, state, lv, desc, missing,
@@ -217,18 +217,18 @@
   }
   // 원본 DIV_META · STATUS_META · STATUS_INTERP (색: 매집 초록 · 분배 주황 · 모멘텀 회색 · 투매 빨강 / 강한 추세 초록 · 초기 반전 노랑 · 건강한 조정 파랑 · 탈출 추세 빨강)
   const DIV = {
-    accumulation: { name: '매집', badge: '매집 중', lv: 'good', short: '가격은 내리거나 보합인데 돈이 들어와요', desc: '스마트머니가 조용히 물량을 쓸어 담는 중이에요. 하락 압력을 자금력으로 받아내며 에너지를 모으고 있어요.' },
-    distribution: { name: '분배', badge: '분배 중', lv: 'warn', short: '가격은 오르는데 돈이 빠져요', desc: '기관이 개인의 FOMO를 이용해 물량을 넘기는 중이에요. 추세의 끝물, 폭탄 돌리기 단계로 봐요.' },
-    momentum: { name: '모멘텀', badge: '모멘텀', lv: 'neu', short: '가격도 오르고 돈도 들어와요', desc: '추세가 건강해요. 다만 기관과 개인이 동시에 사고 있어 ‘초과 수익’ 기회는 줄어드는 중이에요.' },
-    capitulation: { name: '투매', badge: '투매', lv: 'bad', short: '가격도 내리고 돈도 빠져요', desc: '시스템 위험 또는 전면적 후퇴예요. 배관 전체에서 압력이 빠지고 있는 상태예요.' },
+    accumulation: { name: '매집', badge: '매집 중', lv: 'good', short: '가격은 내리거나 보합인데 돈이 들어와요', desc: '값은 오르지 않는데 거래대금은 늘고 있어요. 낮은 가격에 꾸준히 사 모으는 쪽이 있을 수 있어요.' },
+    distribution: { name: '분배', badge: '분배 중', lv: 'warn', short: '가격은 오르는데 돈이 빠져요', desc: '값은 오르는데 거래대금은 줄고 있어요. 오른 가격에 보유분을 정리하는 쪽이 많을 수 있어, 상승이 막바지일 가능성을 염두에 둬요.' },
+    momentum: { name: '모멘텀', badge: '모멘텀', lv: 'neu', short: '가격도 오르고 돈도 들어와요', desc: '값과 거래대금이 같이 늘어나는 무난한 상승이에요. 다만 이미 많은 사람이 따라 들어온 뒤일 수 있어요.' },
+    capitulation: { name: '투매', badge: '투매', lv: 'bad', short: '가격도 내리고 돈도 빠져요', desc: '값이 내리는데 거래도 식고 있어요. 사려는 쪽이 물러나 받쳐 주는 힘이 약한 상태예요.' },
     unknown: { name: '불명', badge: '불명', lv: 'neu', short: '가격 보합(±1% 이내)인데 돈이 빠져요', desc: '가격이 5일 동안 ±1% 안에서 보합인데 돈은 빠지고 있어요. 원본 판정표(매집·분배·모멘텀·투매) 어디에도 해당하지 않아요.' },
   };
   const STATUS = {
-    strong_conviction: { label: '강한 추세', lv: 'good', interp: '5일·20일 모두 자금이 들어와요. 스마트 머니의 강한 상향 합의라 추세가 이어질 가능성이 높아요.' },
-    early_reversal: { label: '초기 반전?', lv: 'warn', interp: '5일 유입 + 20일 유출. 단기 저가 매수세가 들어오는 중이에요. 20일 흐름이 플러스로 바뀌는지 꼭 확인하세요.' },
-    healthy_correction: { label: '건강한 조정', lv: 'blue', interp: '5일 유출 + 20일 유입. 중기 추세는 살아 있지만 단기 차익 실현 중이에요 — ‘눌림목’ 판단 근거예요.' },
-    deep_distribution: { label: '탈출 추세', lv: 'bad', interp: '5일·20일 모두 자금이 빠져요. 자본이 전면적으로 탈출하는 중이라 접근하지 말아야 할 영역으로 봐요.' },
-    unknown: { label: '데이터 부족', lv: 'neu', interp: '데이터가 부족해요. 흐름을 더 확인해야 해요.' },
+    strong_conviction: { label: '강한 추세', lv: 'good', interp: '최근 5일과 20일 모두 거래대금이 늘었어요. 짧게 봐도 길게 봐도 같은 방향이라 지금 흐름이 쉽게 꺾이지 않을 가능성이 커요.' },
+    early_reversal: { label: '초기 반전?', lv: 'warn', interp: '최근 5일은 늘었지만 20일로 보면 아직 줄어든 상태예요. 낮은 가격을 보고 돈이 막 붙기 시작한 단계일 수 있으니, 20일 흐름까지 돌아서는지 지켜봐요.' },
+    healthy_correction: { label: '건강한 조정', lv: 'blue', interp: '20일 흐름은 여전히 늘고 있고 최근 5일만 줄었어요. 큰 흐름은 그대로인 채 잠깐 쉬어 가는 구간으로 볼 수 있어요.' },
+    deep_distribution: { label: '탈출 추세', lv: 'bad', interp: '최근 5일과 20일 모두 거래대금이 줄고 있어요. 짧게 봐도 길게 봐도 관심이 식는 중이라 네 경우 중 흐름이 가장 약해요.' },
+    unknown: { label: '데이터 부족', lv: 'neu', interp: '판정에 필요한 가격 기록이 모자라요.' },
   };
 
   M.sectors = function (src) {
@@ -315,11 +315,11 @@
       const pct = Math.min(x / 3 * 100, 100);                  // 3배 = 100%
       const gaugeLv = x > 2 ? 'bad' : x > 1.3 ? 'warn' : 'good';
       const c = chgPct ?? 0;   // 원본: 변화율이 없으면 모든 비교가 거짓 → 중립
-      const [label, lv, desc] = chgPct != null && c > 100 ? ['강한 공포 신호', 'bad', '헤지 수요가 폭증했어요 — 강한 공포 신호예요']
-        : chgPct != null && c > 50 ? ['헤지 수요 급증', 'warn', '헤지 수요가 급증했어요 — 주의할 때예요']
-        : chgPct != null && c > 20 ? ['헤지 수요 증가', 'warn', '헤지 수요가 늘고 있어요']
-        : chgPct != null && c < -30 ? ['안도 신호', 'good', '헤지 수요가 줄었어요 — 안도 신호예요']
-        : ['중립', 'neu', '헤지 수요에 큰 변화가 없어요'];
+      const [label, lv, desc] = chgPct != null && c > 100 ? ['강한 공포 신호', 'bad', '거래량이 평소의 두 배를 넘었어요 — 하락에 대비하려는 손이 크게 몰렸어요']
+        : chgPct != null && c > 50 ? ['헤지 수요 급증', 'warn', '거래량이 평소보다 절반 넘게 많아요 — 하락 대비 수요가 빠르게 늘었어요']
+        : chgPct != null && c > 20 ? ['헤지 수요 증가', 'warn', '거래량이 평소보다 조금 많아요 — 하락 대비 수요가 늘고 있어요']
+        : chgPct != null && c < -30 ? ['안도 신호', 'good', '거래량이 평소보다 크게 적어요 — 하락 걱정이 누그러졌어요']
+        : ['중립', 'neu', '거래량이 평소와 비슷해요'];
       const qd = ymd(qu.date);
       uvxy = { vol, volTxt: fmtVol(vol), avg5, chgPct, x, pct, gaugeLv, label, lv, desc, date: today.date, stale: !!(qd && qd > today.date) };
     }

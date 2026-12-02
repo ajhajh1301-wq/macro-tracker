@@ -8,7 +8,7 @@
   const ymd = v => String(v || '').slice(0, 10);
   const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 
-  /* ---------- 스테이블코인 (온체인 달러 배관) ----------
+  /* ---------- 스테이블코인 ----------
      원본: KPI 총액이 0/없으면 history 마지막 항목으로 채운다. 총액 0 은 '수신 실패'(워커가 0 으로 채움). */
   M.stable = function (src) {
     const d = src.onchain || {};
@@ -105,7 +105,7 @@
       streak, streakSkip0,
       alert: d.alert === 'ETF_OUTFLOW_WARNING',
       warn: streak >= 3,
-      alertDays: streak || 3,   // 원본 배너 문구: `최근 ${consecutiveOutflows || 3}일 연속 순유출`
+      alertDays: streak || 3,   // 원본 배너의 일수 = consecutiveOutflows || 3
       monthly, sum20: sumLast(20),
       range: flows.length ? { from: flows[0].date, to: flows[flows.length - 1].date, n: raw.length } : null,
       startCum: flows.length ? flows[0].cum : null,

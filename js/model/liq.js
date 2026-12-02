@@ -52,10 +52,10 @@
      SPY 4주 모멘텀 = (종가 − 20거래일 전 종가) / 20거래일 전 × 100 (소수 2자리), NL Score 와 부호 비교
      ========================================================= */
   const DIV = {
-    bearish: { title: '약세 괴리', tag: '급락 주의', lv: 'bad', desc: '유동성 뒷받침 없이 주가만 오르고 있어요. 밸류에이션이 부풀어 급락에 주의할 때예요.' },
-    bullish: { title: '강세 괴리', tag: '매수 기회', lv: 'warn', desc: '유동성은 들어오는데 주가에 아직 반영되지 않았어요. 저가 매수를 노려 볼 수 있는 구간이에요.' },
-    bull: { title: '정상 랠리', tag: '안전', lv: 'good', desc: '유동성에 기반한 건강한 상승 추세예요.' },
-    drain: { title: '정상 하락', tag: '관망', lv: 'neu', desc: '유동성 축소에 따른 건강한 가격 조정이에요. 지켜볼 때예요.' },
+    bearish: { title: '약세 괴리', tag: '급락 주의', lv: 'bad', desc: '순유동성은 줄었는데 주가는 올랐어요. 돈이 받쳐 주지 않는 상승이라 되돌림이 클 수 있어요.' },
+    bullish: { title: '강세 괴리', tag: '매수 기회', lv: 'warn', desc: '순유동성은 늘었는데 주가는 아직 내려 있어요. 돈이 먼저 움직였고 주가가 뒤처진 상태예요.' },
+    bull: { title: '정상 랠리', tag: '안전', lv: 'good', desc: '순유동성과 주가가 같이 올라요. 돈이 받쳐 주는 오름세예요.' },
+    drain: { title: '정상 하락', tag: '관망', lv: 'neu', desc: '순유동성과 주가가 같이 내려요. 빠져나간 돈만큼 가격이 눈높이를 낮추는 중이에요.' },
   };
   M.div = function (src) {
     const nl = M.nl(src);
@@ -119,11 +119,11 @@
      4주 Δ: ICI 히스토리 [0]−[4], 은행예금 series [0]−[4], RRP 는 5영업일 Δ로 방향 대리 (원본과 동일)
      ========================================================= */
   const MMF = {
-    A_danger: { state: '예금 이탈 심화', tag: '위험', lv: 'bad', why: 'MMF 증가분이 은행 예금 감소분의 1.5배를 넘었어요. 은행 대출 강제 긴축과 신용 경색이 우려돼요.' },
-    A_warn: { state: '조용한 뱅크런', tag: '경고', lv: 'warn', why: '은행 예금이 MMF로 직접 빠져나가고 있어요(비율 1.5배 이하). 신용 수축 초기 징후예요.' },
-    B_safe: { state: '건강한 자금 대기', tag: '안전', lv: 'good', why: '예금이 줄지 않으면서 MMF가 늘었어요. 시장 재진입을 기다리는 건강한 대기 자금이에요.' },
-    C_bull: { state: '진짜 랠리', tag: '유동성 공급', lv: 'good', why: 'MMF와 RRP가 함께 줄었어요. 연준 배관이 열리며 시장 안 실제 유동성이 늘고 있어요(Risk-On).' },
-    D_fake: { state: '가짜 랠리 주의', tag: '심리적 랠리', lv: 'warn', why: 'MMF는 줄었지만 RRP는 줄지 않았어요. 배관 개선 없이 기존 자금끼리 돌고 있어 급락에 주의할 때예요.' },
+    A_danger: { state: '예금 이탈 심화', tag: '위험', lv: 'bad', why: '4주 동안 MMF로 들어간 돈이 은행 예금에서 빠진 돈의 1.5배를 넘어요. 예금이 마르면 은행이 대출을 줄일 수밖에 없어 돈 빌리기가 어려워질 수 있어요.' },
+    A_warn: { state: '조용한 뱅크런', tag: '경고', lv: 'warn', why: '예금은 줄고 MMF는 늘었지만, MMF 증가가 예금 감소의 1.5배 이하예요. 예금 일부가 MMF 쪽으로 옮겨 가는 초기 단계예요.' },
+    B_safe: { state: '건강한 자금 대기', tag: '안전', lv: 'good', why: '은행 예금을 깎지 않고 MMF가 불었어요. 위험자산 밖에서 때를 기다리는 현금이 쌓이는 중이에요.' },
+    C_bull: { state: '진짜 랠리', tag: '유동성 공급', lv: 'good', why: 'MMF 잔고와 역레포(RRP) 잔고가 모두 줄었어요. 묶여 있던 현금이 시장으로 풀려나오는 흐름이에요.' },
+    D_fake: { state: '가짜 랠리 주의', tag: '심리적 랠리', lv: 'warn', why: 'MMF는 줄었는데 역레포(RRP)는 줄지 않았어요. 새 돈이 들어온 게 아니라 있던 돈이 자리만 바꾼 거라 오름세가 오래가기 어려울 수 있어요.' },
   };
   M.mmfFlow = function (src) {
     const L = src.liq || {}, I = src.ici || null;
@@ -165,9 +165,9 @@
      민간 레포 유입 국면 — 원본 loadT1 Regime Matrix (워커 repoRegime.regime)
      ========================================================= */
   const REPO = {
-    expansion: { state: '정상 유입', tag: '유동성 확장', lv: 'good', desc: 'RRP에서 빠진 돈이 민간 레포 거래량 증가로 이어지고 있어요. 완벽한 바통 터치예요.' },
-    divergence: { state: '분산 및 대기', tag: '엇갈림', lv: 'warn', desc: 'RRP에서 돈이 빠지지만 레포 거래량은 늘지 않아요. T-Bill 매입이나 관망 중이에요.' },
-    contraction: { state: '유동성 파킹', tag: '유동성 수축', lv: 'bad', desc: '연준 금고(RRP)로 돈이 다시 들어가고 있어요. 민간 거래량과 무관한 수축 국면이에요.' },
+    expansion: { state: '정상 유입', tag: '유동성 확장', lv: 'good', desc: '역레포(RRP)에서 나온 돈이 민간 레포 시장으로 넘어가 거래량이 늘었어요. 연준에 맡겨 뒀던 현금이 시장에서 돌기 시작한 거예요.' },
+    divergence: { state: '분산 및 대기', tag: '엇갈림', lv: 'warn', desc: 'RRP 잔고는 줄지만 레포 거래량은 늘지 않아요. 나온 돈이 단기 국채(T-Bill)로 가거나 아직 쓰이지 않고 있어요.' },
+    contraction: { state: '유동성 파킹', tag: '유동성 수축', lv: 'bad', desc: '돈이 다시 연준 역레포(RRP)로 들어가 쌓이고 있어요. 레포 거래량과 상관없이 시장에서 현금이 빠지는 쪽이에요.' },
   };
   M.repo = function (src) {
     const rr = (src.liq || {}).repoRegime || {};
@@ -229,7 +229,7 @@
     const lvWeek = weekD == null ? -1 : weekD >= 60 ? 2 : weekD >= 25 ? 1 : 0;
     const tlv = Math.max(lvDay, lvWeek);
     const tgaState = tlv < 0 ? { text: null, lv: 'neu' } : [{ text: '안정', lv: 'good' }, { text: '흡수 주의', lv: 'warn' }, { text: '흡수 중', lv: 'bad' }][tlv];
-    const hint = tga.d1 == null ? '' : tga.d1 < -20 ? '금고를 풀고 있어요 → 시장에 유동성이 들어와요' : tga.d1 > 20 ? '금고를 채우는 중 → 시장 유동성을 빨아들여요' : '안정 구간이에요';
+    const hint = tga.d1 == null ? '' : tga.d1 < -20 ? 'TGA 잔고가 줄었어요. 재무부가 쓴 돈이 시장으로 나가요' : tga.d1 > 20 ? 'TGA 잔고가 늘었어요. 시장의 현금이 재무부 계좌로 들어가요' : 'TGA 잔고 변화가 크지 않아요';
     const tgaSeries = dts.length > 1 ? dts.map(o => ({ date: o.date, value: o.close }))
       : (fed.tgaSeries || []).filter(o => o && num(o.value) != null).map(o => ({ date: ymd(o.date), value: +(o.value / 1000).toFixed(1) }));
     Object.assign(tga, { wk, lvDay, lvWeek, state: tgaState.text, lv: tgaState.lv, hint, series: tgaSeries, seriesSrc: dts.length > 1 ? 'DTS 일별' : 'WTREGEN 주간' });
@@ -239,7 +239,7 @@
     const ttD = tt ? tt.delta : null;
     const issue = { delta: ttD, cur: tt ? tt.cur : null, date: tt ? tt.date : null,
       state: ttD == null ? null : ttD < 0 ? '흡수 압박' : '유동성 방출', lv: ttD == null ? 'neu' : ttD < 0 ? 'bad' : 'good',
-      hint: ttD == null ? '' : ttD < 0 ? '연준 보유 국채 축소(QT) → 시장 유동성 흡수 압박' : '연준 보유 국채 증가(QE) → 시장 유동성 방출' };
+      hint: ttD == null ? '' : ttD < 0 ? '연준이 가진 국채가 줄었어요(QT). 그만큼 시장 현금이 빠지는 쪽이에요' : ttD > 0 ? '연준이 가진 국채가 늘었어요. 그만큼 시장에 현금이 풀리는 쪽이에요' : '연준이 가진 국채가 그대로예요. 시장 현금을 거둬들이지 않았어요' };
 
     /* ---- SOMA 만기 분포 ---- */
     const mat = h.maturity || {};

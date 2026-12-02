@@ -21,10 +21,10 @@ MT.tabs.risk = MT.tabs.risk || { sections: [] };
      금융 배관
      ========================================================= */
   const PM = MT.model.plumb, SIGS = ['g', 'a', 'r', 'k'];
-  const PLUMB_GUIDE = `<div class="guide"><b>개도</b><span>구간 신호에 따라 밸브가 열린 정도예요. ${SIGS.map(k => `${PM.PIPE_LABEL[k]} ${Math.round(PM.OPEN[k] * 100)}`).join(' · ')}%</span></div>
-    <div class="guide"><b>하류</b><span>지나온 밸브 중 가장 좁은 개도 — 다음 구간으로 실제 흘러가는 양이에요. 받지 못한 구간은 윗단 값을 이어 ‘추정’으로 표시해요.</span></div>
-    <div class="guide"><b>압력</b><span>구간 압력이에요. 밸브 신호와 같은 구역(${SIGS.map(k => `${PM.PIPE_LABEL[k]} ${Math.round(PM.ZONE[k][0] * 100)}~${Math.round(PM.ZONE[k][1] * 100)}`).join(' · ')}) 안에서, 가장 나쁜 신호를 낸 지표의 비율만큼 올라가요. 유량과는 별개예요.</span></div>
-    <div class="guide"><b>구간 판정</b><span>구간 안 지표 중 가장 나쁜 신호를 따라요. 받지 못한 지표는 빼고 판정하고 ‘일부 수신 실패’로 알려 드려요.</span></div>`;
+  const PLUMB_GUIDE = `<div class="guide"><b>개도</b><span>신호가 나쁠수록 밸브를 덜 열어 둬요. ${SIGS.map(k => `${PM.PIPE_LABEL[k]} ${Math.round(PM.OPEN[k] * 100)}`).join(' · ')}%</span></div>
+    <div class="guide"><b>하류</b><span>앞에서 한 번 좁아지면 뒤가 아무리 넓어도 그만큼만 흘러가요. 그래서 지금까지 지나온 밸브 중 가장 덜 열린 값을 써요. 데이터가 없는 구간은 앞 구간 값을 그대로 이어 받고 ‘추정’을 붙여요.</span></div>
+    <div class="guide"><b>압력</b><span>같은 신호라도 얼마나 심한지를 0~100 숫자로 나눠 본 값이에요. 신호마다 정해 둔 범위(${SIGS.map(k => `${PM.PIPE_LABEL[k]} ${Math.round(PM.ZONE[k][0] * 100)}~${Math.round(PM.ZONE[k][1] * 100)}`).join(' · ')}) 안에서, 그 구간의 가장 나쁜 신호를 낸 지표가 많을수록 높아져요. 하류 양과는 따로 계산해요.</span></div>
+    <div class="guide"><b>구간 판정</b><span>구간에 속한 지표 가운데 가장 나쁜 신호가 그 구간의 신호가 돼요. 못 받은 지표는 빼고 정하고, ‘일부 수신 실패’ 표시를 붙여요.</span></div>`;
 
   // 지표 신호별 개수 배지 (위기·위험·주의·안정·수신 실패)
   const CNT = [['crit', '위기'], ['bad', '위험'], ['warn', '주의'], ['good', '안정'], ['neu', '수신 실패']];
@@ -105,7 +105,7 @@ MT.tabs.risk = MT.tabs.risk || { sections: [] };
     if (allD.length - from > 120) notes.push(SAMPLED);
     notes.push('이동평균은 2년치 종가로 직접 계산했어요.');
     if (isNum(dxyCur) && Math.abs(lastC - dxyCur) >= 0.01) notes.push(`차트는 따로 받아 마지막 값(${lastC.toFixed(2)})이 위 수치(${dxyCur.toFixed(2)})와 조금 다를 수 있어요.`);
-    return { aria: `DXY와 50·200일 이동평균 최근 ${per}`, labels: idx.map(i => allD[i]), xFmt: per === '1Y' ? fShort : fMD, tipFmt: fD, fmt: v => v.toFixed(2), height: 170, xTicks: 3, series, note: notes.join(' ') };
+    return { aria: `DXY 추이(50·200일 평균선 포함), 최근 ${per}`, labels: idx.map(i => allD[i]), xFmt: per === '1Y' ? fShort : fMD, tipFmt: fD, fmt: v => v.toFixed(2), height: 170, xTicks: 3, series, note: notes.join(' ') };
   };
 
   MT.sheets.plumb = arg => {
@@ -119,7 +119,7 @@ MT.tabs.risk = MT.tabs.risk || { sections: [] };
         <div class="strong mt4" style="font-size:15px">${esc(x.v)}</div>
         <div class="small muted mt4">${esc(x.d)}</div>
         ${x.bars ? fsiBars(x.bars) : ''}
-        ${x.chart === 'dxy' ? `<div class="mini-h mt12">DXY와 50·200일 이동평균</div>${chartBox(DXY_KEY, { periods: ['1M', '3M', '6M', '1Y'], def: '6M' })}` : ''}
+        ${x.chart === 'dxy' ? `<div class="mini-h mt12">DXY 종가와 50·200일 평균선</div>${chartBox(DXY_KEY, { periods: ['1M', '3M', '6M', '1Y'], def: '6M' })}` : ''}
         ${x.f && x.f.length ? `<details class="more-d"><summary>계산 근거</summary><div class="d-body small">${x.open == null ? '' : `<div class="muted">지표 개도 ${x.open}%</div>`}${x.f.map(l => `<div class="mt4">${esc(l)}</div>`).join('')}</div></details>` : ''}
       </div></div>`).join('');
     const meta = `개도 ${pctTxt(p.open)} · 하류 ${pctTxt(p.flow)}${p.est ? ' 추정' : ''} · 압력 ${p.pr == null ? '?' : p.pr}`;
@@ -225,11 +225,11 @@ MT.tabs.risk = MT.tabs.risk || { sections: [] };
       const note = trendNote(m);
       const body = `
         <div class="grid g3 gauto">
-          ${gauge(vix, 'VIX · 주식 변동성', 'S&amp;P 500 옵션 가격으로 본 앞으로 30일의 기대 변동성이에요.', 0, 40, [`안정 <${VT.VIX.warn}`, '경계', `위기 ${VT.VIX.danger}+`])}
-          ${gauge(move, 'MOVE · 채권 변동성', '미 국채 옵션으로 본 채권 시장의 기대 변동성이에요.', 50, 190, [`안정 <${VT.MOVE.warn}`, '경계', `위기 ${VT.MOVE.danger}+`])}
+          ${gauge(vix, 'VIX · 주식 변동성', 'S&amp;P 500 옵션 값에 담긴, 앞으로 30일 동안 주가가 얼마나 출렁일지에 대한 시장의 예상이에요.', 0, 40, [`안정 <${VT.VIX.warn}`, '경계', `위기 ${VT.VIX.danger}+`])}
+          ${gauge(move, 'MOVE · 채권 변동성', '미 국채 옵션 값으로 본, 앞으로 국채 금리가 얼마나 출렁일지에 대한 시장의 예상이에요.', 50, 190, [`안정 <${VT.MOVE.warn}`, '경계', `위기 ${VT.MOVE.danger}+`])}
           ${zcard}
         </div>
-        <div class="card mt12"><div class="card-hd"><div><h3 data-vol-title>최근 ${VR_TXT[volRange]} 추이</h3><div class="sub">점선은 안정 기준(VIX ${VT.VIX.warn}, MOVE ${VT.MOVE.warn})이에요</div></div></div>
+        <div class="card mt12"><div class="card-hd"><div><h3 data-vol-title>최근 ${VR_TXT[volRange]} 추이</h3><div class="sub">점선 아래가 안정 · VIX ${VT.VIX.warn} · MOVE ${VT.MOVE.warn}</div></div></div>
           <div class="seg" role="group" aria-label="기간">${Object.keys(VR).map(k => `<button data-act="risk-vol-range" data-val="${k}" aria-pressed="${k === volRange}">${k}</button>`).join('')}</div>
           <div class="mini2 mt12"><div><div class="mini-h">VIX</div>${chartBox('risk-vol-vix')}</div><div><div class="mini-h">MOVE</div>${chartBox('risk-vol-move')}</div></div>
           ${note ? `<p class="xs muted mt8">${esc(note)}</p>` : ''}
@@ -239,10 +239,10 @@ MT.tabs.risk = MT.tabs.risk || { sections: [] };
   });
 
   /* ---------- 설명(?) ---------- */
-  MT.info.plumb = { t: '금융 배관 읽는 법', b: `<p>연준에서 나온 돈이 단기자금시장 → 글로벌 달러 → 신용 시장을 거쳐 실물·자산까지 얼마나 흘러가는지 밸브 4개로 그렸어요. 구간을 누르면 지표별 판정과 계산 근거를 볼 수 있어요.</p><div class="mt12">${PLUMB_GUIDE}</div>` };
+  MT.info.plumb = { t: '금융 배관 읽는 법', b: `<p>연준이 푼 돈이 단기자금시장, 해외 달러 시장, 신용 시장을 차례로 지나 실물·자산까지 얼마나 닿는지를 밸브 4개로 나타냈어요. 구간을 누르면 지표마다 판정과 계산 근거가 나와요.</p><div class="mt12">${PLUMB_GUIDE}</div>` };
   const thrTxt = t => `${t.warn} 미만 안정, ${t.warn}~${t.danger} 경계, ${t.danger} 이상 위기.`;
-  MT.info.vol = { t: '변동성 지표', b: `<div class="guide"><b>VIX</b><span>S&amp;P 500 옵션 가격으로 본 30일 기대 변동성. ${thrTxt(VT.VIX)}</span></div>
-    <div class="guide"><b>MOVE</b><span>미 국채 옵션으로 본 채권 변동성. ${thrTxt(VT.MOVE)}</span></div>
-    <div class="guide"><b>Z-score</b><span>최근 60거래일 평균에서 표준편차 몇 개만큼 떨어졌는지. ±1.5σ 주의, ±2.0σ 경고.</span></div>
-    <div class="guide"><b>모드</b><span>VIX·MOVE가 둘 다 +2.0σ 이상이면 위기, 하나라도 +2.0σ면 경고, 하나라도 +1.5σ면 주의 모드예요. 평균보다 크게 높을 때만 올라가요.</span></div>` };
+  MT.info.vol = { t: '변동성 지표', b: `<div class="guide"><b>VIX</b><span>S&amp;P 500 옵션에 담긴 앞으로 30일 주가 출렁임 예상치예요. ${thrTxt(VT.VIX)}</span></div>
+    <div class="guide"><b>MOVE</b><span>미 국채 옵션에 담긴 금리 출렁임 예상치예요. ${thrTxt(VT.MOVE)}</span></div>
+    <div class="guide"><b>Z-score</b><span>지금 값이 최근 60거래일 평균에서 표준편차 몇 배만큼 벗어났는지예요. 위아래로 1.5σ를 넘으면 주의, 2.0σ를 넘으면 경고 구간이에요.</span></div>
+    <div class="guide"><b>모드</b><span>평균보다 높은 쪽으로 벗어날 때만 올라가요. 하나라도 +1.5σ 이상이면 주의, 하나라도 +2.0σ 이상이면 경고, 둘 다 +2.0σ 이상이면 위기 모드예요.</span></div>` };
 })();
