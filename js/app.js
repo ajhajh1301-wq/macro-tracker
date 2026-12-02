@@ -72,8 +72,10 @@
     const proms = keys.map(k => MT.api.get(k, { force }));
     // 선택 소스가 있으면, 필수 소스가 다 오는 대로 먼저 그리고 선택 소스가 올 때마다 다시 그린다 (느린 보조 소스 때문에 기다리지 않게)
     if (opt.length) {
-      const got = { $meta: {} }, pending = new Set(keys); let t = null, needOk = !need.length, done = false;
-      const schedule = () => { clearTimeout(t); t = setTimeout(() => { if (!done && needOk && !stale()) paint(sec, Object.assign({}, got, { $meta: Object.assign({}, got.$meta), $phase: 'interim', $pending: new Set(pending) }), { cached: false, peek: false, at: Date.now() }); }, 120); };
+      const got = { $meta: {} }, pending = new Set(keys);
+      // 이미 알고 있는 값(이번 방문 값·저장본)으로 미리 채워, 중간 그리기 때 보이던 값이 '받는 중'으로 사라지지 않게
+      keys.forEach(k => { const p = MT.api.peek(k); if (p) { got[k] = p.data; got.$meta[k] = p; pending.delete(k); } }); let t = null, needOk = !need.length, done = false;
+      const schedule = () => { clearTimeout(t); t = setTimeout(() => { if (!done && needOk && !stale()) paint(sec, Object.assign({}, got, { $meta: Object.assign({}, got.$meta), $phase: 'interim', $pending: new Set(pending) }), (pk => ({ cached: pk, peek: pk, at: Date.now() }))(Object.values(got.$meta).some(m => m && m.peek))); }, 120); };
       if (need.length) Promise.all(proms.slice(0, need.length)).then(() => { needOk = true; schedule(); }).catch(() => {});
       proms.forEach((p, i) => p.then(r => { pending.delete(keys[i]); got[keys[i]] = r.data; got.$meta[keys[i]] = r; schedule(); }, () => { pending.delete(keys[i]); }));
       Promise.allSettled(proms).then(() => { done = true; clearTimeout(t); });
@@ -257,7 +259,13 @@
     const t = store.get('mt-theme') || 'system';
     if (t === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = t;
     const nm = { system: '기기 설정', light: '밝은 화면', dark: '어두운 화면' }, nx = { system: 'light', light: 'dark', dark: 'system' }[t];
-    const b = $('[data-act="theme"]'); if (b) { b.setAttribute('aria-label', `화면 테마: ${nm[t]}. 누르면 ${nm[nx]}`); b.title = `테마: ${nm[t]}`; }
+    const ic = {   // 지금 테마를 아이콘으로: 기기 설정(반달) · 밝은(해) · 어두운(달)
+      system: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+      light: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+      dark: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>' }[t];
+    const b = $('[data-act="theme"]'); if (b) { b.setAttribute('aria-label', `화면 테마: ${nm[t]}. 누르면 ${nm[nx]}`); b.title = `테마: ${nm[t]}`; const sv = b.querySelector('svg'); if (sv) sv.innerHTML = ic; }
+    // 브라우저 상단 색도 고른 테마를 따른다 (기기 설정이면 media 별 원래 값)
+    $$('meta[name="theme-color"]').forEach(m => { if (!m.dataset.media) m.dataset.media = m.getAttribute('media') || ''; if (t === 'system') m.setAttribute('media', m.dataset.media); else m.setAttribute('media', m.dataset.media.includes(t) ? 'all' : 'not all'); });
     renderChartsIn($('#p-' + curTab));
   }
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderChartsIn($('#p-' + curTab)));

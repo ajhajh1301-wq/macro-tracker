@@ -147,20 +147,22 @@
     const src = resolve(key);
     const hit = mem.get(key);
     if (hit && !opt.force && Date.now() - hit.at < src.ttl) return hit.p;
-    if (hit && opt.force && hit.gen === gen && !hit.failed) return hit.p;
+    if (hit && opt.force && !hit.settled) return hit.p;                                   // 받는 중이면 회차와 상관없이 같이 쓴다 (새로고침 연타 대비)
+    if (hit && opt.force && hit.gen === gen && !hit.failed && Date.now() - hit.at < src.ttl) return hit.p;   // 이번 회차에 이미 받았고 아직 유효
     status[key] = Object.assign(status[key] || {}, { state: 'loading', label: src.label });
     emit();
     const run = src.special === 'quotes' ? quotes(src.tickers, src.timeout)
       : src.special === 'chart' ? chart(src.ticker, src.range, src.timeout)
       : fetchJSON(src.url(), src.timeout, src.headers);
-    const ent = { at: Date.now(), p: null, gen, failed: false };
+    const ent = { at: Date.now(), p: null, gen, failed: false, settled: false };
     ent.p = run.then(data => {
+      ent.settled = true;
       save(key, data); last.set(key, { data, at: Date.now() });
       status[key] = { state: 'ok', at: Date.now(), label: src.label };
       emit();
       return { data, at: Date.now(), cached: false };
     }).catch(err => {
-      ent.failed = true;
+      ent.failed = true; ent.settled = true;
       const ls = saved(key), lm = last.get(key);
       const sv = lm && (!ls || lm.at >= ls.at) ? lm : ls;
       status[key] = { state: sv ? 'cached' : 'error', at: sv ? sv.at : null, error: err.message, label: src.label };
