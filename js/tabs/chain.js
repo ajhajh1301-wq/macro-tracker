@@ -1,0 +1,183 @@
+/* =========================================================
+   tabs/chain.js — 온체인 탭 화면
+   섹션 계약은 js/app.js 머리말 참고. 계산은 MT.model.stable · rwa · etf 에서만 한다.
+   ========================================================= */
+(function () {
+  const sections = [];
+  const fmtB = (v, d = 1) => (isNum(v) ? '$' + nf(v, d) + 'B' : '—');
+  const dayGap = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+  const agoLabel = (a, b) => { const n = dayGap(a, b); return n >= 28 && n <= 31 ? '한 달' : `${n}일`; };
+  const ymFmt = ym => `${String(ym).slice(2, 4)}.${String(ym).slice(5, 7)}`;
+  const ymTip = ym => `${String(ym).slice(0, 4)}년 ${+String(ym).slice(5, 7)}월`;
+
+  /* ---------- 스테이블코인 (온체인 달러 배관) ---------- */
+  sections.push({
+    id: 'ch-stable', nav: '스테이블코인', title: '온체인 달러 배관',
+    needs: ['onchain'], freq: 'market',
+    build(src) {
+      const m = MT.model.stable(src);
+      MT.vm = MT.vm || {}; MT.vm.stable = m;
+      const ago = m.chg ? agoLabel(m.chg.from, m.chg.to) : '';
+      const sum = !m.ok ? '스테이블코인 시가총액을 받지 못했어요.'
+        : `스테이블코인 시가총액은 <b>${fmtB(m.total, 0)}</b>, 그중 USDC가 <b>${isNum(m.usdcPct) ? nf(m.usdcPct, 1) + '%' : '—'}</b>예요.`
+          + (m.chg && Math.abs(m.chg.abs) >= 0.05 ? ` ${ago} 전보다 <b>$${nf(Math.abs(m.chg.abs), 1)}B ${m.chg.abs > 0 ? '늘었어요' : '줄었어요'}</b>.` : m.chg ? ` ${ago} 전과 거의 같아요.` : '');
+
+      if (m.hist.length) {
+        const L = m.hist.map(h => h.date);
+        const range = `${fMD(L[0])} ~ ${fMD(L[L.length - 1])}`;
+        CH['ch-stable-tot'] = () => ({ aria: `스테이블코인 총 시가총액, ${range}`, labels: L, xFmt: fMD, tipFmt: fD, fmt: v => '$' + v.toFixed(1) + 'B', area: true, height: 150, xTicks: 3,
+          series: [{ name: '총 시가총액', color: SER[0], data: m.hist.map(h => h.total) }] });
+        CH['ch-stable-share'] = () => ({ aria: `USDC 점유율, ${range}`, labels: L, xFmt: fMD, tipFmt: fD, fmt: v => v.toFixed(2) + '%', height: 150, xTicks: 3,
+          series: [{ name: 'USDC 점유율', color: SER[1], data: m.hist.map(h => h.usdcPct) }] });
+      }
+      const oth = isNum(m.other) && m.other > 0;   // USDT+USDC 합이 총액과 1% 넘게 다를 때만
+      const seg = m.ok && isNum(m.usdt) && isNum(m.usdc)
+        ? `<div class="segbar" role="img" aria-label="스테이블코인 구성: USDT ${fmtB(m.usdt, 0)} ${nf(m.usdtPct, 1)}%, USDC ${fmtB(m.usdc, 0)} ${nf(m.usdcPct, 1)}%${oth ? `, 기타 ${fmtB(m.other, 0)}` : ''}"><span style="flex:${m.usdt};background:var(--s3)"></span><span style="flex:${m.usdc};background:var(--s1)"></span>${oth ? `<span style="flex:${m.other};background:var(--t4)"></span>` : ''}</div>
+           <div class="legend mt8" aria-hidden="true"><span><i class="bk" style="background:var(--s3)"></i>USDT <b>${fmtB(m.usdt, 0)} · ${nf(m.usdtPct, 1)}%</b></span><span><i class="bk" style="background:var(--s1)"></i>USDC <b>${fmtB(m.usdc, 0)} · ${nf(m.usdcPct, 1)}%</b></span>${oth ? `<span><i class="bk" style="background:var(--t4)"></i>기타 <b>${fmtB(m.other, 0)} · ${nf(m.otherPct, 1)}%</b></span>` : ''}</div>`
+        : `<p class="small muted mt8">${m.ok ? 'USDT·USDC 구성을 받지 못했어요' : '수신 실패'}</p>`;
+      const sub = [m.ok ? 'USDT·USDC 합계' : '', esc(m.source), m.asOf ? esc(fKMD(m.asOf)) : '', m.stale ? '최근 수신 실패 — 직전 값' : ''].filter(Boolean).join(' · ');
+      const body = `<div class="card"><div class="card-hd"><div><h3>스테이블코인 시가총액</h3><div class="sub">${sub}</div></div><div class="r">${infoBtn('stable')}</div></div>
+        <div class="row wrap" style="gap:10px;align-items:baseline"><span class="hero-num">${m.ok ? fmtB(m.total, 0) : '—'}</span>${m.chg ? delta(m.chg.pct, 1, '%', ago) : ''}</div>
+        ${seg}
+        ${m.hist.length ? `<div class="divider"></div>
+        <div class="mini2">
+          <div><div class="mini-h">총 시가총액 · 최근 ${esc(agoLabel(m.hist[0].date, m.hist[m.hist.length - 1].date))}</div>${chartBox('ch-stable-tot')}</div>
+          <div><div class="mini-h">USDC 점유율 · 최근 ${esc(agoLabel(m.hist[0].date, m.hist[m.hist.length - 1].date))}</div>${chartBox('ch-stable-share')}</div>
+        </div>` : ''}
+      </div>`;
+      return { sum, body, asOf: m.asOf, partial: !m.ok || m.stale };
+    },
+  });
+
+  /* ---------- 실물자산 토큰화 (RWA) ---------- */
+  sections.push({
+    id: 'ch-rwa', nav: 'RWA', title: '실물자산 토큰화 (RWA)',
+    needs: ['onchain'], freq: 'market',
+    build(src) {
+      const m = MT.model.rwa(src);
+      MT.vm = MT.vm || {}; MT.vm.rwa = m;
+      // 1년 전 대비 (TVL 추이 — 상위 n개 합산 일별)
+      let yoy = null;
+      if (m.hist.length && m.lastFull) {
+        const t = new Date(pd(m.lastFull.date)); t.setFullYear(t.getFullYear() - 1);
+        const ts = `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
+        const base = m.hist.filter(h => h.date <= ts && isNum(h.tvl)).pop();
+        if (base && base.tvl > 0 && isNum(m.lastFull.tvl)) yoy = (m.lastFull.tvl / base.tvl - 1) * 100;
+      }
+      const lead = m.list[0];
+      const sum = !m.ok ? 'RWA 프로토콜 목록을 받지 못했어요.'
+        : `토큰화된 현실 자산 상위 ${m.n}개 합계는 <b>${fmtB(m.total, 2)}</b>예요. 1위 <b>${esc(lead.name)}</b>가 ${nf(lead.pct, 1)}%를 차지해요.`
+          + (isNum(yoy) ? (Math.abs(yoy) < 0.5 ? ' 일별 추이는 1년 전과 비슷해요.' : ` 일별 추이로 보면 1년 전보다 <b>${nf(Math.abs(yoy), 0)}% ${yoy > 0 ? '늘었어요' : '줄었어요'}</b>.`) : '');
+
+      const row = (r, i, other) => `<div class="hb" style="grid-template-columns:22px minmax(96px,auto) 1fr 58px"><span class="small muted strong">${other ? '' : i + 1}</span>
+        <span class="nm" style="font-size:14px${other ? ';color:var(--t3)' : ''}">${esc(r.name)}<small>${esc(r.sub)}</small></span>
+        <span class="bar"><b style="left:0;width:${m.maxTvl > 0 ? Math.min(100, r.tvl / m.maxTvl * 100) : 0}%;background:${other ? 'var(--t4)' : 'var(--s1)'};border-radius:0 4px 4px 0"></b></span>
+        <span class="v" style="font-size:14px">$${r.tvl.toFixed(2)}B<small class="xs muted" style="display:block;font-weight:500">${nf(r.pct, 1)}%</small></span></div>`;
+      const rows = m.top.map((p, i) => row({ name: p.name, sub: p.type, tvl: p.tvl, pct: p.pct }, i, false)).join('')
+        + (m.rest ? row({ name: '기타', sub: `${m.top.length + 1}~${m.n}위 ${m.rest.n}개`, tvl: m.rest.tvl, pct: m.rest.pct }, 0, true) : '');
+      const tb = `<div class="inbox mt12"><div class="row between"><div><div class="label">토큰화 국채 (T-Bill) 합산</div><div class="xs muted">${m.tbills.length ? `${m.tbills.length}개 프로토콜` : '이름이 맞는 항목이 없어요'}</div></div><span class="strong">${m.ok ? '$' + m.tbillSum.toFixed(2) + 'B' : '—'}</span></div>
+        ${m.tbills.map(p => `<div class="row between xs mt4"><span class="muted">∟ ${esc(p.name)}</span><span>$${p.tvl.toFixed(3)}B</span></div>`).join('')}</div>`;
+
+      let histCard = '';
+      if (m.hist.length) {
+        const h = m.hist, first = h[0].date, lastD = h[h.length - 1].date;
+        CH['ch-rwa-tvl'] = () => {
+          const t = thin(h, 120);
+          const notes = [];
+          if (isNum(m.total) && m.lastFull && isNum(m.lastFull.tvl)) notes.push(`위 합계(${fmtB(m.total, 2)})는 지금 각 프로토콜 TVL을 더한 값이고, 차트 끝(${fmtB(m.lastFull.tvl, 2)})은 ${fKMD(m.lastFull.date)} 일별 값이에요.`);
+          if (m.partial) notes.push(`${fKMD(m.partial.date)} 값은 하루 집계가 끝나지 않아 원본처럼 뺐어요.`);
+          if (h.length > 120) notes.push(SAMPLED);
+          return { aria: `RWA 상위 ${m.n}개 합산 TVL 추이`, labels: t.map(x => x.date), xFmt: fShort, tipFmt: fD, fmt: v => '$' + v.toFixed(2) + 'B', area: true,
+            height: (window.innerWidth || 0) >= 720 ? 420 : 200, series: [{ name: `상위 ${m.n}개 TVL`, color: SER[0], data: t.map(x => x.tvl) }], note: notes.join(' ') };
+        };
+        histCard = `<div class="card"><div class="card-hd"><div><h3>TVL 추이</h3><div class="sub">상위 ${m.n}개 합산 · ${esc(fD(first))} ~ ${esc(fD(lastD))}</div></div></div>${chartBox('ch-rwa-tvl')}</div>`;
+      } else histCard = `<div class="card"><div class="card-hd"><div><h3>TVL 추이</h3></div></div><div class="empty">TVL 추이를 받지 못했어요</div></div>`;
+
+      const body = `<div class="grid g2 stack-m" style="align-items:start">
+        <div class="card"><div class="card-hd"><div><h3>프로토콜별 TVL</h3><div class="sub">DefiLlama RWA 기준 · 상위 ${m.n}개</div></div><div class="r">${infoBtn('rwa')}</div></div>
+          <div class="label">상위 ${m.n}개 합계 · 지금</div>
+          <div class="hero-num" style="font-size:36px">${m.ok ? fmtB(m.total, 2) : '—'}</div>
+          ${m.ok ? `<div class="mt12">${rows}</div>${tb}` : `<p class="small muted mt8">프로토콜 목록을 받지 못했어요</p>`}
+        </div>
+        ${histCard}
+      </div>`;
+      return { sum, body, asOf: m.asOf, partial: !m.ok || !m.hist.length || m.stale };
+    },
+  });
+
+  /* ---------- BTC 현물 ETF 자금 ---------- */
+  sections.push({
+    id: 'ch-etf', nav: 'BTC ETF', title: 'BTC 현물 ETF 자금',
+    needs: ['onchain'], freq: 'etf_flow',
+    build(src) {
+      const m = MT.model.etf(src);
+      MT.vm = MT.vm || {}; MT.vm.etf = m;
+      const sum = !m.ok ? 'BTC 현물 ETF 흐름을 받지 못했어요.'
+        : `출시 이후 누적 순유입은 <b>${fmtB(m.lastCum, 1)}</b>로, 고점의 <b>${nf(m.fromPeak * 100, 1)}%</b> 수준이에요.`
+          + (isNum(m.sum20) ? (Math.abs(m.sum20) < 0.05 ? ' 최근 20거래일은 들어온 돈과 나간 돈이 비슷해요.' : ` 최근 20거래일 동안 <b>$${nf(Math.abs(m.sum20), 1)}B가 ${m.sum20 < 0 ? '빠져나갔어요' : '들어왔어요'}</b>.`) : '')
+          + (m.streak < 3 && m.streakSkip0 >= 3 ? ` 0으로 들어온 날을 빼면 <b>${m.streakSkip0}거래일 연속 순유출</b>이에요.` : '');
+
+      // 원본 경고: 워커 alert(배너) · 연속 순유출 3일 이상(패널 경고) — 조건이 맞을 때만
+      const alertCard = m.alert || m.warn ? `<div class="card tight banner" role="alert" style="margin-bottom:12px"><span class="em" style="background:var(--bad-bg);color:var(--bad-t)">${ICON.warn}</span>
+        <div style="flex:1;min-width:0"><div class="strong" style="font-size:16px">ETF ${m.alertDays}일 연속 순유출 — 월가 매수 둔화 신호</div>
+        <div class="small muted">${m.alert ? `최근 ${m.alertDays}일 연속 순유출이 감지됐어요. 월가 알고리즘의 매도 전환을 지켜보는 중이에요.` : '월가 매수 알고리즘이 매도로 돌아섰다는 신호로 읽어요.'}</div></div>${badge('경고', 'bad')}</div>` : '';
+
+      if (!m.ok) return { sum, body: `${alertCard}<div class="card"><div class="empty">ETF 흐름 데이터를 받지 못했어요</div></div>`, asOf: m.asOf, partial: true };
+
+      CH['ch-etf-cum'] = () => {
+        const t = thin(m.flows, 120);
+        const notes = [];
+        if (m.range && isNum(m.startCum)) notes.push(`누적은 출시 이후 합계예요. 받은 데이터(${m.range.n}일치)가 ${fD(m.range.from)} ~ ${fD(m.range.to)}라 차트는 첫날 누적 ${fmtB(m.startCum, 1)}에서 시작해요.`);
+        if (m.flows.length > 120) notes.push(SAMPLED);
+        return { aria: `BTC 현물 ETF 누적 순유입, ${m.range ? fD(m.range.from) + ' ~ ' + fD(m.range.to) : ''}`, labels: t.map(f => f.date), xFmt: fShort, tipFmt: fD, fmt: v => '$' + v.toFixed(2) + 'B', area: true, height: 190,
+          series: [{ name: '누적 순유입', color: SER[0], data: t.map(f => f.cum) }], refLines: isNum(m.maxCum) ? [{ v: m.maxCum, name: `누적 고점 ${fmtB(m.maxCum, 1)}` }] : [], note: notes.join(' ') };
+      };
+      CH['ch-etf-flow'] = () => {
+        if ((chartState['ch-etf-flow'] || '60일') === '월별') {
+          const mo = m.monthly;
+          const first = m.flows[0], lastF = m.flows[m.flows.length - 1];
+          return { type: 'bar', aria: 'BTC 현물 ETF 월별 순유입 합계', labels: mo.map(x => x.ym), xFmt: ymFmt, tipFmt: ymTip, fmt: v => sB(v, 2), signColor: true, signLegend: ['유입 (+)', '유출 (−)'], height: 160, tableHead: '월',
+            series: [{ name: '월 합계', color: 'var(--pos)', data: mo.map(x => x.sum) }],
+            note: `일별 값을 달마다 더했어요. ${ymTip(first.date.slice(0, 7))}은 ${+first.date.slice(8)}일부터, ${ymTip(lastF.date.slice(0, 7))}은 ${+lastF.date.slice(8)}일까지 합계예요.` };
+        }
+        const t = m.flows.slice(-60);
+        return { type: 'bar', aria: '최근 60거래일 BTC 현물 ETF 일별 순유입', labels: t.map(f => f.date), xFmt: fMD, tipFmt: fD, fmt: v => sB(v, 3), signColor: true, signLegend: ['유입 (+)', '유출 (−)'], height: 150,
+          series: [{ name: '일별 순유입', color: 'var(--pos)', data: t.map(f => f.net) }] };
+      };
+      const lt = m.latest;
+      const body = `${alertCard}<div class="card"><div class="card-hd"><div><h3>누적 순유입</h3><div class="sub">Farside Investors · 출시 이후 누적</div></div><div class="r">${m.status ? badge(m.status.state, m.status.lv) : ''}${infoBtn('etf')}</div></div>
+        <div class="row wrap" style="gap:10px;align-items:baseline"><span class="hero-num" style="font-size:36px">${fmtB(m.lastCum, 1)}</span>${isNum(m.maxCum) ? `<span class="small muted">고점 ${fmtB(m.maxCum, 1)}${m.peakDate ? `(${esc(fD(m.peakDate))})` : ''}의 ${nf(m.fromPeak * 100, 1)}%</span>` : ''}</div>
+        <div class="grid g2 mt12">
+          <div class="inbox"><div class="label">최근 1일${lt ? ' · ' + esc(fMD(lt.date)) : ''}</div><div class="strong" style="font-size:18px">${lt && isNum(lt.net) ? sB(lt.net, 3) : '—'}</div>${m.latestZero ? '<div class="xs muted">0은 휴장일이거나 아직 집계 전일 수 있어요</div>' : ''}</div>
+          <div class="inbox"><div class="label">연속 순유출 · 원본 집계</div><div class="strong" style="font-size:18px">${m.streak}일</div><div class="xs muted">${m.streakSkip0 !== m.streak ? `0으로 들어온 날을 빼면 ${m.streakSkip0}거래일 · ` : ''}3일 이상이면 경고</div></div>
+        </div>
+        ${chartBox('ch-etf-cum')}
+        <div class="divider"></div>
+        <h3 style="font-size:16px">순유입 흐름</h3>
+        ${chartBox('ch-etf-flow', { periods: ['60일', '월별'], def: '60일' })}
+      </div>`;
+      return { sum, body, asOf: m.asOf };
+    },
+  });
+
+  MT.info.stable = { t: '온체인 달러 배관', b: `<p>USDT·USDC 두 스테이블코인의 <b>총 시가총액과 구성 비율</b>을 추적해요. 스테이블코인은 암호화폐 시장의 현금성 대기 자금이라, 총량은 온체인 유동성의 팽창·수축을, USDC 점유율은 기관 자금의 성격을 보여 줘요. 출처: DefiLlama(유통량 기준).</p>
+    <div class="guide mt12"><b>총액 증가</b><span>법정화폐에서 온체인으로 새 돈이 들어와요. 매수 여력이 커지는 신호예요.</span></div>
+    <div class="guide"><b>총액 감소</b><span>온체인 자금이 빠져나가요. 위험자산 투자나 출금이 늘었다는 뜻이에요.</span></div>
+    <div class="guide"><b>USDC 비중 상승</b><span>규제 친화적인 기관 자금 비중이 커져요. 기관 매수 대기 자금이 늘어요.</span></div>
+    <div class="guide"><b>USDC 비중 하락</b><span>리테일·역외 자금(USDT) 비중이 커져요. 투기 심리가 강해지는 신호예요.</span></div>
+    <p class="mt12 small muted">BUSD·DAI·FDUSD 같은 다른 스테이블코인은 빠져 있어요. 받기에 실패하면 원본처럼 직전 정상 값을 보여 줘요. 원본은 총액(막대)과 USDC 비중(선)을 세로축 두 개로 겹쳤는데, 읽기 쉽도록 두 차트로 나눴어요.</p>` };
+  MT.info.rwa = { t: '실물자산 토큰화 (RWA)', b: `<p>부동산·채권·국채·금 같은 <b>현실 자산을 블록체인 토큰으로 발행한 프로토콜</b>의 예치 자산(TVL)이에요. 기관 자본이 온체인으로 들어오는 속도를 보여 주는 ‘Web3 기관화 온도계’예요. 출처: DefiLlama RWA 카테고리.</p>
+    <div class="guide mt12"><b>유형</b><span>원본처럼 이름 키워드로 나눠요. 금(Tether Gold·Paxos Gold 등), 국채(BlackRock BUIDL·USYC 등 미국채 토큰), 나머지는 신용(채권·대출 유동화)으로 분류해요. 키워드에 없는 이름은 실제 자산과 달리 ‘신용’으로 잡힐 수 있어요.</span></div>
+    <div class="guide"><b>국채 토큰 증가</b><span>기관이 온체인에서 국채 금리 수익을 찾는 중이에요. 디파이와 전통 금융의 융합이 빨라지는 신호예요.</span></div>
+    <div class="guide"><b>금 토큰 증가</b><span>위험 회피·안전자산 선호가 강해지는 신호예요.</span></div>
+    <div class="guide"><b>전체 급감</b><span>온체인 유동성 경색이나 규제 이슈를 점검할 때예요.</span></div>
+    <p class="mt12 small muted">합계·비중은 원본처럼 받은 상위 프로토콜만 더해 계산해요(원본 표기 ‘RWA 전체 TVL’도 실제로는 이 합계예요). 토큰화 미국채만의 규모는 ‘토큰화 국채 합산’을 보세요. 원본의 도넛 차트는 비슷한 크기끼리 비교하기 어려워 순위 막대로 바꿨어요.</p>` };
+  MT.info.etf = { t: 'BTC 현물 ETF 순유입', b: `<p>미국 SEC가 승인한 BTC 현물 ETF(IBIT·FBTC·BITB 등)의 <b>일별 순유입·유출</b>이에요. 월가 기관과 개인이 비트코인 노출을 어느 쪽으로 늘리는지 직접 보여 주는 지표예요. 출처: Farside Investors.</p>
+    <div class="guide mt12"><b>강세 유지</b><span>누적이 고점의 95% 이상이에요.</span></div>
+    <div class="guide"><b>조정 구간</b><span>고점의 85~95%예요. 추세를 점검할 때예요.</span></div>
+    <div class="guide"><b>자금 이탈 가속</b><span>고점의 85% 미만이에요. 주의가 필요해요.</span></div>
+    <div class="guide"><b>연속 순유출</b><span>3일 이상 이어지면 기관 포지션 정리·매도 압력 경고로 봐요. 연속 유입은 기관 매수 가속, 유입·유출이 번갈아 나오면 방향성 혼조예요.</span></div>
+    <p class="mt12 small muted">하루 늦게(T+1) 반영돼요. 2024년 1월 GBTC 전환 유출 같은 초기 구조적 노이즈가 섞여 있고, 선물 ETF·장외 대량 거래는 빠져 있어요. 원본은 누적과 일별을 세로축 두 개로 겹쳤지만 두 차트로 나눴고, 월별 합계 보기를 더했어요.</p>` };
+
+  MT.tabs.chain = { sections };
+})();
