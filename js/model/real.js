@@ -224,7 +224,7 @@
     const ppi = num((I.ppi || {}).curYoY), cpi = num((I.cpi || {}).curYoY);
     const sp = ppi != null && cpi != null ? +(ppi - cpi).toFixed(2) : null;
     const spread = { v: sp, st: sp == null ? null : sp > 0 ? '전가 압력' : '마진 압박', lv: sp == null ? 'neu' : sp > 0 ? 'warn' : 'good',
-      note: sp == null ? '' : sp > 0 ? '생산 단계 가격이 더 빨리 올라, 시차를 두고 소비자 가격에 얹힐 수 있어요' : '생산자 판매가격 오름폭이 더 작아, 생산자 쪽 이익 폭이 좁아지는 쪽이에요' };
+      note: sp == null ? '' : sp > 0 ? '생산 단계 가격이 더 빨리 올라, 시차를 두고 소비자 가격에 얹힐 수 있어요' : '생산자 판매가격 상승률이 소비자물가 상승률보다 높지 않아요. 원본은 이 경우를 마진 압박으로 분류해요' };
     const by = t => rows.filter(r => r.trend === t);
     return { rows, spread, heat: by('가열'), cool: by('냉각'), sticky: by('고착'), n: rows.filter(r => r.trend).length,
       asOf: maxStr(rows.map(r => r.asOf)), releasedAt: maxStr(rows.map(r => r.released)) };

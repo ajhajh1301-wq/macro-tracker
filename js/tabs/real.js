@@ -90,11 +90,11 @@
     build(src) {
       const m = MT.model.consumer(src);
       const { umc, psav, delinq, retail, div } = m;
-      const s1 = { red: '심리는 차갑고', yellow: '심리는 식어 가고', green: '심리는 안정적이고' }[umc.sig];
+      const s1 = { red: '소비자 신뢰는 1년 전보다 크게 낮고', yellow: '소비자 신뢰는 최근 석 달 흐름이 내려가고', green: '소비자 신뢰는 무난하고' }[umc.sig];
       const body2 = [psav.sig, delinq.sig];
-      const s2 = body2.includes('n') ? null : body2.includes('red') ? '체력은 <b>한계</b>에 가까워요' : body2.every(x => x === 'green') ? '체력은 탄탄해요' : '체력은 버티는 중이에요';
-      const s3 = { red: '소비는 <b>크게 꺾였어요</b>', yellow: '소비는 <b>잠시 주춤</b>했어요', green: '소비는 <b>실질로 늘었어요</b>' }[retail.sig];
-      const s1only = { red: '심리는 차가워요', yellow: '심리는 식어 가요', green: '심리는 안정적이에요' }[umc.sig];
+      const s2 = body2.includes('n') ? null : body2.includes('red') ? '가계 재무에 <b>위험 신호</b>가 있어요' : body2.every(x => x === 'green') ? '가계 재무는 무난해요' : '가계 재무에 주의 신호가 있어요';
+      const s3 = { red: '물가를 뺀 소매판매는 <b>위험 신호</b>예요', yellow: '물가를 뺀 소매판매는 <b>일시적으로 약해졌어요</b>', green: '물가를 뺀 소매판매는 <b>성장 신호</b>예요' }[retail.sig];
+      const s1only = { red: '소비자 신뢰는 1년 전보다 크게 낮아요', yellow: '소비자 신뢰는 최근 석 달 흐름이 내려가요', green: '소비자 신뢰는 무난해요' }[umc.sig];
       const sum = (m.divCB ? '<b>가짜 호황 경고</b>가 켜졌어요. ' : '') + [s1 && s2 ? `${s1}, ${s2}.` : s1 ? s1only + '.' : s2 ? s2 + '.' : '', s3 ? s3 + '.' : ''].filter(Boolean).join(' ')
         || '소비 지표를 받지 못했어요.';
 
@@ -113,12 +113,12 @@
           note: '연체율은 분기 값이라 계단 모양이에요. 칠한 구간은 저축률 3개월 평균이 내리고 연체율 3개월 평균이 오른 달이에요.' });
       }
       const when = a => a ? esc(fYM(a)) : '';
-      const body = `${m.divCB ? `<div class="card" style="margin-bottom:12px"><div class="row" style="gap:10px">${badge('가짜 호황 경고', 'crit')}<span class="small">소비자 신뢰는 양호한데, 저축률은 위험 구간까지 내려왔고 카드 연체율은 경고선 위에 있어요. 설문과 가계 재무 숫자가 서로 다른 말을 하는 상태예요.</span></div></div>` : ''}
+      const body = `${m.divCB ? `<div class="card" style="margin-bottom:12px"><div class="row" style="gap:10px">${badge('가짜 호황 경고', 'crit')}<span class="small">소비자 신뢰는 양호한데, 저축률과 카드 연체율은 둘 다 위험 구간이에요. 설문과 가계 재무 숫자가 서로 다른 말을 하는 상태예요.</span></div></div>` : ''}
         <div class="grid g3 gauto">
-          <div class="card"><div class="xs strong muted">1단계 · 심리</div><div class="row between mt8"><span class="label">미시간 소비자 신뢰</span>${badge(umc.badge, umc.lv)}</div>
+          <div class="card"><div class="xs strong muted">설문</div><div class="row between mt8"><span class="label">미시간 소비자 신뢰</span>${badge(umc.badge, umc.lv)}</div>
             <div class="value mt4">${umc.cur == null ? '—' : umc.cur.toFixed(1)}</div>${delta(umc.yoy, 1, '%', '전년 대비')}
             <div class="small muted mt4">${[umc.mma3 != null ? `3개월 평균 ${umc.mma3.toFixed(1)}` : '', when(umc.asOf)].filter(Boolean).join(' · ')}</div>${umc.series.length ? chartBox('real-consumer-umc') : ''}</div>
-          <div class="card"><div class="xs strong" style="color:var(--blue-t)">2단계 · 체력 (핵심)</div>
+          <div class="card"><div class="xs strong muted">가계 재무</div>
             <div class="row between mt8"><span class="label">개인 저축률</span>${badge(psav.badge, psav.lv)}</div>
             <div class="row" style="gap:8px;align-items:baseline"><span class="value">${psav.cur == null ? '—' : psav.cur.toFixed(1) + '%'}</span>${delta(psav.delta, 1, '%p', '전월 대비')}</div>
             <div class="small muted">${[psav.mma3 != null ? `3개월 평균 ${psav.mma3.toFixed(1)}%` : '', when(psav.asOf)].filter(Boolean).join(' · ')}</div>
@@ -126,7 +126,7 @@
             <div class="row between"><span class="label">신용카드 연체율</span>${badge(delinq.badge, delinq.lv)}</div>
             <div class="row" style="gap:8px;align-items:baseline"><span class="value">${delinq.cur == null ? '—' : delinq.cur.toFixed(2) + '%'}</span>${delta(delinq.yoyDelta, 2, '%p', '전년 대비')}</div>
             <div class="small muted">${[delinq.prev != null ? `전기 ${delinq.prev.toFixed(2)}%` : '', delinq.asOf ? qLabel(delinq.asOf) : ''].filter(Boolean).join(' · ')}</div></div>
-          <div class="card"><div class="xs strong muted">3단계 · 행동</div><div class="row between mt8"><span class="label">실질 핵심 소매판매</span>${badge(retail.badge, retail.lv)}</div>
+          <div class="card"><div class="xs strong muted">실제 지출</div><div class="row between mt8"><span class="label">실질 핵심 소매판매</span>${badge(retail.badge, retail.lv)}</div>
             <div class="value mt4">${retail.cur == null ? '—' : signed(retail.cur, 2)}</div>${delta(retail.nominal, 2, '%', '명목')}
             <div class="small muted mt4">${[retail.mma3 != null ? `3개월 평균 ${signed(retail.mma3, 2)}` : '', when(retail.asOf)].filter(Boolean).join(' · ')}</div>${retail.series.length ? chartBox('real-consumer-retail') : ''}</div>
         </div>
@@ -238,7 +238,7 @@
     return { t: '지역 연준 기업 설문', b: `<p>전국 단위 ISM 구매관리자지수(PMI)는 FRED에서 받을 수 없어서, 여러 지역 연준이 매달 내는 기업 설문 지수를 평균해 대신 봐요. 지역 설문은 ISM과 대체로 같은 방향으로 움직이고, 발표일이 달 중간에 흩어져 있어 흐름을 조금 더 일찍 볼 수 있어요.</p><div class="mt12">${row(mfg, '제조업')}${row(svc, '서비스업')}</div><p class="mt8 small muted">이 지수는 ‘좋아졌다’고 답한 기업 비율에서 ‘나빠졌다’고 답한 비율을 뺀 값이라, 0 위면 확장, 아래면 수축 쪽이에요. ISM 수치는 GDPNow 카드 아래 링크로 확인하세요.</p>` };
   }
   MT.info.mfg = { t: '지역 연준 기업 설문', b: `<p>전국 단위 ISM 구매관리자지수(PMI)는 FRED에서 받을 수 없어서, 여러 지역 연준이 매달 내는 기업 설문 지수를 평균해 대신 봐요. 지역 설문은 ISM과 대체로 같은 방향으로 움직여요.</p><p class="mt8 small muted">어느 지역이 평균에 들어갔는지는 데이터를 받은 뒤 여기에 나와요. 0 위면 확장, 아래면 수축 쪽이에요.</p>` };
-  MT.info.labor = { t: '고용 파이프라인', b: `<p>경기가 식으면 고용은 대개 이 순서로 나빠져요. 채용 공고가 줄고, 임시직부터 정리되고, 실업수당 신청이 늘고, 신규 고용이 둔해진 뒤 마지막에 실업률이 올라요. 첫 신호부터 실업률 상승까지 반년에서 1년 반쯤 걸리곤 해요.</p>
+  MT.info.labor = { t: '고용 파이프라인', b: `<p>경기가 식으면 고용은 대개 이 순서로 나빠져요. 채용 공고가 줄고, 임시직부터 정리되고, 실업수당 신청이 늘고, 신규 고용이 둔해진 뒤 마지막에 실업률이 올라요. 이 카드는 그 다섯 단계를 앞에서부터 차례로 놓았어요.</p>
     <div class="mt12"><div class="guide"><b>1 구인(JOLTS)</b><span>구인 건수가 석 달 내리 줄면 주의(‘3개월 연속 하락’)예요</span></div>
     <div class="guide"><b>2 임시직</b><span>한 달 줄면 주의(‘감소 중’), 줄어드는 흐름이 이어지면 경고(‘해고 전조’)예요. 기업이 인력을 줄일 때 임시직을 먼저 손대는 경우가 많아요</span></div>
     <div class="guide"><b>3 실업수당</b><span>신규 청구 4주 평균이 1년 전보다 5% 이상 많으면 주의(‘증가 추세’), 10% 이상이면 경고(‘전년 대비 +10% 급증’)예요</span></div>
@@ -246,21 +246,21 @@
     <div class="guide"><b>5 샴 룰</b><span>실업률 3개월 평균이 지난 12개월 중 가장 낮았던 때보다 몇 %p 올랐는지예요. 0.30 이상이면 ‘경계 구간’, 0.50에 닿으면 ‘침체 확정’이에요</span></div></div>
     <p class="mt8 small muted">‘서킷브레이커’ 배지는 두 경우에만 붙어요. 실업수당 신규 청구가 전주보다 15% 넘게 뛰었을 때, 그리고 NFP 최신치가 마이너스일 때예요. 이때는 위 단계 기준보다 이 배지가 먼저 보여요.</p>` };
   MT.info.consumer = { t: '소비자 건강', b: `<p>이 카드에는 숫자 네 개가 있어요. 설문(미시간대 소비자 신뢰), 가계 재무(개인 저축률·신용카드 연체율), 실제 지출(실질 핵심 소매판매)이에요. 위에서 아래로 갈수록 ‘말’보다 ‘행동’에 가까운 숫자예요.</p>
-    <div class="mt12"><div class="guide"><b>설문</b><span>소비자 신뢰는 전년 대비 변화로 판정해요. 매달 나오는 설문이라 흔들림이 커서 3개월 평균도 함께 보여 줘요</span></div>
+    <div class="mt12"><div class="guide"><b>설문</b><span>소비자 신뢰는 1년 전보다 크게 떨어지면 ‘전년 대비 급락’, 최근 석 달 흐름이 내려가면 ‘3개월 하락’으로 판정해요</span></div>
     <div class="guide"><b>가계 재무</b><span>저축률은 월간, 연체율은 분기 숫자예요. 발표 주기가 달라 기준 달이 서로 다를 수 있어요. 아래 5년 차트에서 둘을 겹쳐 봐요</span></div>
     <div class="guide"><b>실제 지출</b><span>실질 핵심 소매판매 = 자동차 제외 소매판매 전월비 − CPI 전월비. 물가 상승분을 뺀 판매량 변화예요</span></div></div>
-    <p class="mt8 small muted">‘가짜 호황 경고’는 서버 판정이 세 가지를 동시에 만족할 때 떠요. 소비자 신뢰는 양호 구간이고, 저축률과 연체율은 둘 다 위험 구간이에요. 실질 소매판매는 이 조건에 들어가지 않아 따로 봐야 해요.</p>` };
-  MT.info.commod = { t: '원자재 모멘텀', b: `<p>원유·금속·곡물 값은 생산 원가를 거쳐 보통 1~3개월 뒤 소비자물가에 묻어나요. 그래서 크게 오르면 금리 인하가 늦어질 수 있고, 크게 내리면 인하 기대가 앞당겨질 수 있어요.</p>
+    <p class="mt8 small muted">‘가짜 호황 경고’는 서버 판정이 세 가지를 동시에 만족할 때 떠요. 소비자 신뢰는 양호 구간이고, 저축률(‘비상금 고갈’)과 연체율(‘임계점 돌파’)은 둘 다 위험 구간이에요. 실질 소매판매는 이 조건에 들어가지 않아 따로 봐야 해요.</p>` };
+  MT.info.commod = { t: '원자재 모멘텀', b: `<p>원자재 12개의 한 달 가격 변화를 같은 잣대(±5%)로 나란히 놓은 표예요. 원자재 값은 기업의 원가가 되기 때문에, 크게 움직인 품목이 몰린 쪽을 보면 물가 부담이 어느 방향으로 쌓이는지 가늠할 수 있어요.</p>
     <p class="mt8 small muted">1개월 값은 최근 종가를 20거래일 전 종가와 비교한 변화율(%)이에요.</p>
     <div class="mt12"><div class="guide"><span class="badge bad"><i></i>압력</span><span>+5% 이상 · 물가를 밀어 올리는 쪽이라 금리 인하가 늦어질 수 있어요</span></div><div class="guide"><span class="badge neu"><i></i>중립</span><span>±5% 안 · 뚜렷한 방향이 없어요</span></div><div class="guide"><span class="badge good"><i></i>완화</span><span>−5% 이하 · 물가 부담을 덜어 주는 쪽이에요</span></div></div>
-    <p class="mt8 small muted">원유·천연가스와 밀·대두가 한꺼번에 뛰면 수요보다 공급 차질 때문인지 따로 살펴보세요. 금은 오르는데 구리가 내리면 시장이 경기를 걱정한다는 뜻으로 읽혀요.</p>` };
+    <p class="mt8 small muted">판정은 품목마다 따로 해요. 여러 품목을 묶은 종합 점수는 내지 않으니, 압력 칸이 몇 개인지 세어 보는 식으로 보세요.</p>` };
   MT.info.infl = { t: '인플레이션 표', b: `<p>지표마다 최신 전년 대비 상승률이 한 달 전 발표보다 높은지 낮은지로 방향을 나눠요.</p>
     <div class="mt12"><div class="guide"><span class="badge bad"><i></i>가열</span><span>전월보다 0.01%p 넘게 올랐어요</span></div><div class="guide"><span class="badge good"><i></i>냉각</span><span>전월보다 0.01%p 넘게 내렸어요</span></div><div class="guide"><span class="badge warn"><i></i>고착</span><span>전월과 사실상 같아요 (±0.01%p 이내)</span></div></div>
     <div class="mt12">${INFL_TIPS()}</div>
-    <p class="mt8 small muted">PPI−CPI 스프레드는 생산자 가격 상승률에서 소비자 가격 상승률을 뺀 값이에요. 플러스면 소비자 가격에 아직 덜 넘어간 원가 부담이 남아 있다는 뜻이고, 마이너스면 생산자 쪽 이익 폭이 좁아지는 상황으로 봐요.</p>` };
+    <p class="mt8 small muted">PPI−CPI 스프레드는 생산자 가격 상승률에서 소비자 가격 상승률을 뺀 값이에요. 플러스면 소비자 가격에 아직 덜 넘어간 원가 부담이 남아 있다는 뜻이고, 0 이하는 원본이 마진 압박으로 분류하는 구간이에요.</p>` };
   function INFL_TIPS() {
     return [['PPI', '생산 단계 가격이라 소비자물가보다 앞서 움직이는 편이에요. 오르면 시차를 두고 CPI에 부담이 돼요.'], ['CPI · Core CPI', '높은 상승률이 이어지면 금리가 오래 높게 유지되기 쉬워요. 꺾이면 금리 인하 이야기가 힘을 얻어요.'],
-      ['PCE · Core PCE', '연준의 2% 목표는 이 지표로 재요. Core PCE가 2.5% 위에 머무는 동안은 금리를 내리기 쉽지 않아요.'], ['시간당 임금', '임금이 빨리 오르면 인건비 비중이 큰 서비스 가격이 잘 안 내려가요. 임금 상승이 느려지면 서비스 가격도 따라 누그러지는 편이에요.']]
+      ['PCE · Core PCE', '연준의 2% 물가 목표는 이 지표로 재요. 그래서 CPI보다 이 숫자가 목표에서 얼마나 떨어져 있는지가 금리 결정과 더 가까워요.'], ['시간당 임금', '임금이 빨리 오르면 인건비 비중이 큰 서비스 가격이 잘 안 내려가요. 임금 상승이 느려지면 서비스 가격도 따라 누그러지는 편이에요.']]
       .map(([k, v]) => `<div class="guide"><b>${k}</b><span>${v}</span></div>`).join('');
   }
   MT.info.exp = { t: '기대 인플레이션', b: `<div class="guide"><b>BEI 10년</b><span>일반 10년 국채 금리에서 물가연동채(TIPS) 금리를 뺀 값이에요. 채권 투자자들이 앞으로 10년 평균 물가를 얼마로 보는지가 담겨 있어요. 2.40% 미만 안정 · 2.40~2.60% 주의 · 2.60% 초과 위험</span></div>

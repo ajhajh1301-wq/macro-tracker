@@ -179,9 +179,9 @@
       MT.vm.lev = m;
       const u = m.uvxy;
       const s1 = m.signal ? `<b>${esc(m.signal)}</b>예요` : 'TQQQ·SQQQ 가격이 없어 비율을 못 구했어요';
-      const s2 = !u ? '' : u.chgPct == null ? '' : u.chgPct > 100 ? '기관의 하락 대비(헤지) 수요는 <b>폭증</b>했어요'
-        : u.chgPct > 50 ? '기관의 하락 대비(헤지) 수요는 <b>급증</b>했어요' : u.chgPct > 20 ? '기관의 하락 대비(헤지) 수요는 <b>늘고</b> 있어요'
-        : u.chgPct < -30 ? '기관의 하락 대비(헤지) 수요는 <b>줄었어요</b>' : '기관의 하락 대비(헤지) 수요는 평소와 비슷해요';
+      const s2 = !u ? '' : u.chgPct == null ? '' : u.chgPct > 100 ? '하락 대비(헤지) 거래는 <b>폭증</b>했어요'
+        : u.chgPct > 50 ? '하락 대비(헤지) 거래는 <b>급증</b>했어요' : u.chgPct > 20 ? '하락 대비(헤지) 거래는 <b>늘고</b> 있어요'
+        : u.chgPct < -30 ? '하락 대비(헤지) 거래는 <b>줄었어요</b>' : '하락 대비(헤지) 거래는 평소와 비슷해요';
       const sum = s2 ? `${s1}. ${s2}.` : `${s1}.`;
       const r = m.range;
       const tq = m.ratio == null ? `<div class="card"><div class="label">TQQQ / SQQQ 비율</div><p class="small mt8">${missing('TQQQ·SQQQ 가격')}</p></div>`
