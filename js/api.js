@@ -48,6 +48,7 @@
     if (kind === 'fred') return { url: () => `${W}/fred?series_id=${encodeURIComponent(a)}&limit=${+b || 2}&sort_order=desc`, ttl: 30 * MIN, timeout: 12000, label: `FRED ${a}` };
     if (kind === 'chart') return { special: 'chart', ticker: a, range: b || '3mo', ttl: 10 * MIN, timeout: 12000, label: `${a} 차트` };
     if (kind === 'quotes') return { special: 'quotes', tickers: a.split(','), ttl: 5 * MIN, timeout: 12000, label: '시세' };
+    if (kind === 'yq') return { special: 'yq', tickers: a.split(','), ttl: 3 * MIN, timeout: 12000, label: '실시간 시세' };
     throw new Error('unknown source ' + key);
   }
 
@@ -92,6 +93,16 @@
     }
     if (!Object.values(out).some(q => q && q.price != null)) throw new Error('시세 수신 실패');
     return { quotes: out, asOf: snap && snap.checkedAt };
+  }
+  /* 실시간 시세만 (스냅샷을 거치지 않음) — '오늘 시장' 탭용. 스냅샷의 등락률은 종목에 따라 기준일이 어긋나는 경우가 있어서.
+     워커가 한 번에 15개까지만 받으므로 나눠서 요청. 등락은 pctChange 만 믿는다 (prevClose 는 직전 체결가라 기준이 다름) */
+  async function yq(tickers, ms) {
+    const parts = []; for (let i = 0; i < tickers.length; i += 15) parts.push(tickers.slice(i, i + 15));
+    const rs = await Promise.all(parts.map(p => fetchJSON(`${W}/yahoo?tickers=${p.map(encodeURIComponent).join(',')}`, ms).catch(() => null)));
+    const out = {};
+    tickers.forEach(t => { const q = rs.map(r => r && r.quotes && r.quotes[t]).find(Boolean); out[t] = q && isNum(q.price) ? q : { ticker: t, error: '수신 실패', price: null }; });
+    if (!Object.values(out).some(q => q.price != null)) throw new Error('시세 수신 실패');
+    return { quotes: out, fetchedAt: new Date().toISOString() };
   }
   async function chart(ticker, range, ms) {
     if (range === '3mo' || range === '1mo') {
@@ -152,6 +163,7 @@
     status[key] = Object.assign(status[key] || {}, { state: 'loading', label: src.label });
     emit();
     const run = src.special === 'quotes' ? quotes(src.tickers, src.timeout)
+      : src.special === 'yq' ? yq(src.tickers, src.timeout)
       : src.special === 'chart' ? chart(src.ticker, src.range, src.timeout)
       : fetchJSON(src.url(), src.timeout, src.headers);
     const ent = { at: Date.now(), p: null, gen, failed: false, settled: false };

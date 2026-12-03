@@ -5,8 +5,8 @@
      build(src) → { sum, body, asOf?, releasedAt?, partial? }   (src[소스키] = 받은 JSON, src.$meta[키] = {at, cached})
    ========================================================= */
 (function () {
-  const TABS = ['home', 'risk', 'liq', 'real', 'global', 'chain'];
-  const TAB_OF = { home: 'home', risk: 'risk', liq: 'liq', real: 'real', gl: 'global', ch: 'chain' };
+  const TABS = ['market', 'home', 'risk', 'liq', 'real', 'global', 'chain'];
+  const TAB_OF = { mk: 'market', home: 'home', risk: 'risk', liq: 'liq', real: 'real', gl: 'global', ch: 'chain' };
 
   const { FRESH, freshness, normDate, todayKST } = MT.fresh;   // 신선도 규칙은 core.js (DOM 없이 Node 점검에서도 쓰려고)
 
@@ -117,7 +117,7 @@
 
   /* ---------- 탭 ---------- */
   const rendered = {};
-  let curTab = 'home';
+  let curTab = 'market';
   function renderTab(tab, force) {
     const T = MT.tabs[tab], panel = $('#p-' + tab); if (!T || !panel) return;
     if (!rendered[tab] || force === 'rebuild') {
@@ -130,7 +130,7 @@
     } else renderChartsIn(panel);
   }
   function showTab(tab, push = true) {
-    if (!TABS.includes(tab)) tab = 'home';
+    if (!TABS.includes(tab)) tab = 'market';
     curTab = tab; hideTT();
     $$('.tab').forEach(b => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + tab));
@@ -165,7 +165,7 @@
   }
   function statusSheet() {
     const rows = TABS.flatMap(t => (MT.tabs[t] ? MT.tabs[t].sections : []).map(s => ({ s, st: secState[s.id], t })));
-    const name = { home: '홈', risk: '시장 위험', liq: '유동성·금리', real: '실물·물가', global: '글로벌', chain: '온체인' };
+    const name = { market: '오늘 시장', home: '홈', risk: '시장 위험', liq: '유동성·금리', real: '실물·물가', global: '글로벌', chain: '온체인' };
     const stTxt = st => !st ? ['아직 안 열었어요', 'neu'] : st.state === 'error' ? ['오류', 'bad'] : st.state !== 'ok' ? ['불러오는 중', 'neu'] : st.refreshFailed ? ['갱신 실패', 'warn'] : st.cached && !st.peek ? ['저장본', 'warn'] : st.fresh === 'warn' ? ['지연', 'warn'] : ['정상', 'good'];
     const srcRows = Object.entries(MT.api.status).sort((a, b) => a[1].label.localeCompare(b[1].label, 'ko'));
     return ['데이터 상태', `<p class="small muted">원본 사이트의 공개 데이터를 그대로 읽어 와요. 주간·월간 지표는 원래 늦게 발표돼요 — 기준보다 더 늦으면 ‘지연’이라고 표시해요.</p>
@@ -273,6 +273,6 @@
   MT.start = function () {
     applyTheme();
     const h = location.hash.slice(1);
-    showTab(TABS.includes(h) ? h : 'home', false);
+    showTab(TABS.includes(h) ? h : 'market', false);
   };
 })();

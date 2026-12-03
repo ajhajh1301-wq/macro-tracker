@@ -438,3 +438,31 @@ details.more-d .d-body{padding:0 16px 14px;font-size:14px;color:var(--t2)}
 .spin{animation:spin .8s linear}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- 오늘 시장 ---------- */
+.mk-hero .sec-hd{padding-bottom:12px}
+.mk-sub .sec-hd h2{font-size:19px}
+.mk-grp-hd{display:flex;align-items:center;gap:8px;margin:0 4px 10px}
+.mk-grp-hd.mt16{margin-top:22px}
+.mk-idx{display:flex;flex-direction:column;min-height:132px}
+.mk-idx .value{font-size:24px}
+.mk-idx .mk-chg{margin-top:2px}
+.mk-idx .spark{margin-top:auto;padding-top:8px;height:40px}
+@media (min-width:720px){.mk-idx .value{font-size:26px}}
+.mk-mini{display:flex;flex-direction:column;gap:2px}
+.mk-mini .label{font-size:13px}
+.mk-mv{font-size:19px;letter-spacing:-0.02em;margin-top:2px}
+.mk-why{list-style:none;margin:0;padding:0}
+.mk-why li{word-break:keep-all;overflow-wrap:anywhere;display:flex;gap:10px;align-items:flex-start;padding:11px 0;font-size:15px;line-height:1.55}
+.mk-why li + li{border-top:1px solid var(--line)}
+.mk-why li .tag{margin-top:2px;flex-shrink:0;min-width:44px;text-align:center}
+.mk-why li b{color:var(--t1)}
+.mk-bar{display:grid;grid-template-columns:84px minmax(0,1fr) 78px;align-items:center;gap:10px;padding:5px 0}
+.mk-bar .nm{font-size:14px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-bar .v{text-align:right}
+.mk-bar .trk{position:relative;height:10px}
+.mk-bar .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.mk-bar .fill{position:absolute;top:0;bottom:0;border-radius:3px;min-width:2px}
+.mk-bar .fill.pos{background:var(--s1)}
+.mk-bar .fill.neg{background:var(--t4)}
+@media (min-width:960px){#p-market{max-width:none}}
